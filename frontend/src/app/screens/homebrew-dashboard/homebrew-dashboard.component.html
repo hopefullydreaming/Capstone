@@ -1,1 +1,10 @@
-<p>homebrew-dashboard.component works!</p>
+<div class="p-4 flex flex-col gap-3">
+    <p class="text-xl">Hello {{auth.userName()}}, View your homebrew here.</p>
+    <div class="flex flex-row gap-5">
+        <p (click)="toClasses()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Classes</p>
+        <p (click)="toSubclasses()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Subclasses</p>
+        <p (click)="toSpecies()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Species</p>
+        <p (click)="toSubspecies()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Subspecies</p>
+    </div>
+    <router-outlet></router-outlet>
+</div>

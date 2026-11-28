@@ -14,48 +14,41 @@ import { environment } from '../../environments/environment';
 export class DataService {
   private baseUrl = environment.apiUrl;
   private apiUrl = `${this.baseUrl}/api`;
+  private apiUrlHomebrew = `${this.baseUrl}/api/homebrew`;
 
   private http = inject(HttpClient)
 
-  getUsername() {
-    return this.http.get<string>(`${this.apiUrl}/username`);
-  }
-
+  // #region player api methods
 
   postCharacter(payload: CharacterPayload) {
     return this.http.post<CharacterPayload>(`${this.apiUrl}/character`, payload);
   }
 
-
   deleteCharacter(row_id: number) {
     return this.http.delete<any>(`${this.apiUrl}/character/${row_id}`);
   }
 
-
   putCharacterData(data: any, row_id: number) {
     return this.http.put<any>(`${this.apiUrl}/character/data/${row_id}`, data);
   }
-
   
 
+  putCharacterName(data: any, row_id: number) {
+    return this.http.put<any>(`${this.apiUrl}/character/name/${row_id}`, data);
+  }
+  
   getBackgrounds(): Observable<Background[]> {
     return this.http.get<Background[]>(`${this.apiUrl}/background`);
   }
   
-
-  
-
   getClasses(): Observable<Class[]> {
     return this.http.get<Class[]>(`${this.apiUrl}/class`);
   }
   
-
   getSources(): Observable<Source[]> {
     return this.http.get<Source[]>(`${this.apiUrl}/sources`);
   }
   
-  
-
   getAllSubclasses(): Observable<Subclass[]> {
     return this.http.get<Subclass[]>(`${this.apiUrl}/subclass`);
   }
@@ -63,7 +56,6 @@ export class DataService {
   getSpecies(): Observable<Species[]> {
     return this.http.get<Species[]>(`${this.apiUrl}/species`);
   }
-
 
   getAllSubspecies(): Observable<Subspecies[]> {
     return this.http.get<Subspecies[]>(`${this.apiUrl}/subspecies`);
@@ -77,17 +69,42 @@ export class DataService {
     return this.http.get<Class>(`${this.apiUrl}/class_data/${class_row_id}/`);
   }
 
-
   getSpeciesFeatures(species_row_id: number, subspecies_row_id?: number): Observable<SpeciesFeature[]> {
     return this.http.get<SpeciesFeature[]>(`${this.apiUrl}/species_features/${species_row_id}/${subspecies_row_id}`);
   }
 
-
   getCharacterListing(): Observable<CharacterListing[]> {
     return this.http.get<CharacterListing[]>(`${this.apiUrl}/character`);
   }
+
   getCharacterRecord(row_id: number): Observable<CharacterDetail> {
     return this.http.get<CharacterDetail>(`${this.apiUrl}/character/${row_id}`);
   }
+
+  // #endregion
+
+  // #region homebrewer api methods
+
+  getHBClasses(): Observable<Class[]> {
+    return this.http.get<Class[]>(`${this.apiUrlHomebrew}/class`);
+  }
+
+  getHBSubclasses(): Observable<Subclass[]> {
+    return this.http.get<Subclass[]>(`${this.apiUrlHomebrew}/subclass`);
+  }
+
+  getHBSpecies(): Observable<Species[]> {
+    return this.http.get<Species[]>(`${this.apiUrlHomebrew}/species`);
+  }
+
+  getHBSubspecies(): Observable<Subspecies[]> {
+    return this.http.get<Subspecies[]>(`${this.apiUrlHomebrew}/subspecies`);
+  }
+
+
+
+
+
+  // #endregion
 
 }

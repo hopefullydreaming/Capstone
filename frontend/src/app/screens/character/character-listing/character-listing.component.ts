@@ -1,6 +1,6 @@
 import { Component, signal, inject } from '@angular/core';
-import { DataService } from '../../services/data.service';
-import { Class, Subclass, CharacterListing } from "../../models/models";
+import { DataService } from '../../../services/data.service';
+import { Class, Subclass, CharacterListing } from "../../../models/models";
 import { Router } from '@angular/router'
 import { CharacterLevelComponent } from '../character-level/character-level.component';
 

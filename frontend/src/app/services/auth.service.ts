@@ -52,8 +52,9 @@ export class AuthService {
         shareReplay());
   }
 
+
   loadCurrentUser() {
-    return this.dataService.getUsername().pipe(
+    return this.http.get<string>(`${this.apiUrl}/username`).pipe(
       tap(val => {
         this.setSession(val)
       }),

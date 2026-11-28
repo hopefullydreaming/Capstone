@@ -1,0 +1,17 @@
+<p>homebrew-subclass-listing.component works!</p>
+<p-table [value]="subclasses()" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template #header>
+        <tr>
+            <th>Class</th>
+            <th>Name</th>
+            <th>Description</th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-element>
+        <tr>
+            <td>{{ element.class_name }}</td>
+            <td>{{ element.name }}</td>
+            <td>{{ element.description }}</td>
+        </tr>
+    </ng-template>
+</p-table>

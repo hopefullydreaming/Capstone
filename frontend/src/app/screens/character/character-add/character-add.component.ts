@@ -1,6 +1,9 @@
 import { Component, signal, inject, computed } from '@angular/core';
-import { DataService } from '../../services/data.service';
-import { Class, Subclass, Species, Subspecies, Background, CharacterPayload, ClassFeature, SpeciesFeature, Source, HasSource, SIMPLE_WEAPONS, MARTIAL_WEAPONS } from "../../models/models";
+import { DataService } from '../../../services/data.service';
+import {
+  Class, Subclass, Species, Subspecies, Background, CharacterPayload,
+  ClassFeature, SpeciesFeature, Source, HasSource, SIMPLE_WEAPONS, MARTIAL_WEAPONS
+} from "../../../models/models";
 import { Router, ActivatedRoute } from '@angular/router'
 import { combineLatest } from 'rxjs';
 import { startWith } from 'rxjs/operators';

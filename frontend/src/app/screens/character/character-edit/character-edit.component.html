@@ -10,18 +10,14 @@
 
         </div>
 
-        <div class="flex flex-col text-purple-600">
-            @if(char.level < 20){
-            <div class="hover:text-purple-800 underline" (click)="levelUp(character().row_id)">Level Up</div>
-            }
-            @else{
-            <div class="text-purple-400">Max Level</div>
-            }
+        <div class="flex flex-row gap-4 items-center">
+            <button type="button" pButton (click)="levelUp(character().row_id)" [disabled]="char.level == 20">{{ char.level == 20 ? "Max Level" : "Level Up" }}</button>
 
+            <button type="button" pButton (click)="toggleDialogVisable()">Edit Character</button>
 
-            <div class="hover:text-purple-800 underline" (click)="downloadPdf(character().row_id)">Download PDF</div>
-            <div class="hover:text-purple-800 underline" (click)="delete()">Delete Character</div>
+            <button type="button" pButton (click)="downloadPdf(character().row_id)">Download PDF</button>
 
+            <button type="button" pButton (click)="delete()">Delete Character</button>
         </div>
 
     </div>
@@ -235,5 +231,26 @@
 
 
     }
+
+    <p-dialog [(visible)]="visible" [modal]="true" [dismissableMask]="true" header="Edit Profile" [style]="{ width: '24rem' }">
+        <ng-template #headless>
+            <form class="flex flex-col gap-4 p-4" [formGroup]="form" (ngSubmit)="submit()">
+                <p class="text-lg">Edit Character</p>
+                <div class="flex flex-col gap-1">
+                    <label for="name">Name:</label>
+                    <input type="text" pInputText
+                           class="w-full" id="name"
+                           formControlName="name"
+                           required />
+                </div>
+                <p class="text-red-400">{{ error() }}</p>
+                <div class="flex flex-row justify-end gap-4">
+                    <button type="button" pButton severity="secondary" variant="outlined" (click)="toggleDialogVisable()">Cancel</button>
+                    <button type="submit" pButton >Save</button>
+                </div>
+            </form>
+        </ng-template>
+    </p-dialog>
+
 
 </div>

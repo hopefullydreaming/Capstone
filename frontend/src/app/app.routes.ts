@@ -41,25 +41,25 @@ export const routes: Routes = [
 
   {
     path:"characters",
-    loadComponent: () => import('./screens/character-listing/character-listing.component').then((m) => m.CharacterListingComponent),
+    loadComponent: () => import('./screens/character/character-listing/character-listing.component').then((m) => m.CharacterListingComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path:"character/new",
-    loadComponent: () => import('./screens/character-add/character-add.component').then((m) => m.CharacterAddComponent),
+    loadComponent: () => import('./screens/character/character-add/character-add.component').then((m) => m.CharacterAddComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path:"character/:row_id",
-    loadComponent: () => import('./screens/character-edit/character-edit.component').then((m) => m.CharacterEditComponent),
+    loadComponent: () => import('./screens/character/character-edit/character-edit.component').then((m) => m.CharacterEditComponent),
     canActivate: [AuthGuard]
   },
 
   {
     path:"character/:row_id/level/:level",
-    loadComponent: () => import('./screens/character-level/character-level.component').then((m) => m.CharacterLevelComponent),
+    loadComponent: () => import('./screens/character/character-level/character-level.component').then((m) => m.CharacterLevelComponent),
     canActivate: [AuthGuard]
   },
 
@@ -71,22 +71,22 @@ export const routes: Routes = [
     children: [
       {
         path: "classes",
-        loadComponent: () => import('./screens/homebrew-class-listing/homebrew-class-listing.component').then((m) => m.HomebrewClassListingComponent),
+        loadComponent: () => import('./screens/homebrew/homebrew-class-listing/homebrew-class-listing.component').then((m) => m.HomebrewClassListingComponent),
         canActivate: [HomebrewGuard]
       },
       {
         path: "subclasses",
-        loadComponent: () => import('./screens/homebrew-subclass-listing/homebrew-subclass-listing.component').then((m) => m.HomebrewSubclassListingComponent),
+        loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/homebrew-subclass-listing.component').then((m) => m.HomebrewSubclassListingComponent),
         canActivate: [HomebrewGuard]
       },
       {
         path: "species",
-        loadComponent: () => import('./screens/homebrew-species-listing/homebrew-species-listing.component').then((m) => m.HomebrewSpeciesListingComponent),
+        loadComponent: () => import('./screens/homebrew/homebrew-species-listing/homebrew-species-listing.component').then((m) => m.HomebrewSpeciesListingComponent),
         canActivate: [HomebrewGuard]
       },
       {
         path: "subspecies",
-        loadComponent: () => import('./screens/homebrew-subspecies-listing/homebrew-subspecies-listing.component').then((m) => m.HomebrewSubspeciesListingComponent),
+        loadComponent: () => import('./screens/homebrew/homebrew-subspecies-listing/homebrew-subspecies-listing.component').then((m) => m.HomebrewSubspeciesListingComponent),
         canActivate: [HomebrewGuard]
       },
     ]

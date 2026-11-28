@@ -1,18 +1,30 @@
 import { Component, signal, inject } from '@angular/core';
-import { DataService } from '../../services/data.service';
+import { DataService } from '../../../services/data.service';
 import {
   CharacterRecord, ClassFeature, SpeciesFeature, Resource, CharacterDetail,
   SKILLS, TOOLS, ABILITIES, ALL_WEAPONS, ARMOR
 
-} from "../../models/models";
-import { ActivatedRoute, Router } from '@angular/router'
-import { FloorPipe } from '../../pipes/floor-pipe';
-import { GeneratePdfService, CharacterData, StatBlock } from '../../services/generate-pdf.service'
+} from "../../../models/models";
+import { ActivatedRoute, Router } from '@angular/router';
+import { GeneratePdfService, CharacterData, StatBlock } from '../../../services/generate-pdf.service';
+
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray, FormControl } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { LabelModule } from 'primeng/label';
+
 
 
 
 @Component({
-  imports: [FloorPipe],
+  imports: [
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    LabelModule,
+    ReactiveFormsModule,
+  ],
   selector: 'app-character-edit',
   styleUrl: './character-edit.component.css',
   templateUrl: './character-edit.component.html',
@@ -24,7 +36,15 @@ export class CharacterEditComponent {
   dataService = inject(DataService);
   pdfService = inject(GeneratePdfService);
 
+  error = signal<string>("");
+  visible: boolean = false;
 
+
+  private fb = inject(FormBuilder);
+
+  form: FormGroup = this.fb.group({
+    name: ["", Validators.required]
+  });
 
 
   row_id = signal<number | null>(null);
@@ -50,15 +70,22 @@ export class CharacterEditComponent {
       const row_id = +params['row_id'];
       this.row_id.set(row_id);
     });
+    this.refreshData();
+
+  }
+
+
+  refreshData() {
 
     this.dataService.getCharacterRecord(this.row_id()).subscribe({
       next: (data: CharacterDetail) => {
         this.character.set(data);
         this.char = data;
         this.data = JSON.parse(data.data);
+        this.resources = [];
 
         this.data.resources.forEach((r: Resource) => {
-          this.resources.push({...r, max_value: this.getResourceMax(r.max)})
+          this.resources.push({ ...r, max_value: this.getResourceMax(r.max) })
         })
 
         let toolStrArray: string[] = []
@@ -79,15 +106,19 @@ export class CharacterEditComponent {
         })
 
         this.toolString.set(toolStrArray.join(", "))
-        
+
         this.senses = this.data.senses;
 
         let rowNum = 13 + this.senses.length - this.resources.length
+
+        this.rowDisplay = [];
 
         for (let i = 0; i < rowNum; i++) {
 
           this.rowDisplay.push({ id: i });
         }
+
+        this.form.get("name")?.setValue(this.char.name)
 
       },
       error: (err) => console.error(err)
@@ -291,6 +322,36 @@ export class CharacterEditComponent {
       default:
         return "◎"
     }
+  }
+
+  toggleDialogVisable() {
+    this.visible = !this.visible
+
+  }
+
+
+
+  submit() {
+    if (!this.form.valid) {
+      this.error.set("Cannot leave name blank");
+      return;
+    }
+    
+
+
+    const values = this.form.getRawValue();
+
+
+    const payload = {
+      row_id: this.row_id(),
+      name: values.name,
+    }
+
+    this.dataService.putCharacterName(payload, this.row_id()).subscribe((val: any) => {
+      this.visible = !this.visible
+      this.refreshData();
+    })
+
   }
 
 }
