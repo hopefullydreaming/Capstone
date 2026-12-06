@@ -1,16 +1,51 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
-import { loginGuard } from './login-guard';
+import { BehaviorSubject } from 'rxjs';
+import { Router } from '@angular/router';
+import { vi } from 'vitest';
 
-describe('loginGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => loginGuard(...guardParameters));
+import { LoginGuard } from './login-guard';
+import { AuthService } from './auth.service';
+
+describe('LoginGuard', () => {
+  let guard: LoginGuard;
+  let authServiceMock: { isLoggedIn$: BehaviorSubject<boolean> };
+  let routerMock: { navigate: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    authServiceMock = {
+      isLoggedIn$: new BehaviorSubject<boolean>(false)
+    };
+    routerMock = {
+      navigate: vi.fn()
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        LoginGuard,
+        { provide: AuthService, useValue: authServiceMock },
+        { provide: Router, useValue: routerMock }
+      ]
+    });
+
+    guard = TestBed.inject(LoginGuard);
   });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('should allow activation when user is logged out', () => {
+    authServiceMock.isLoggedIn$.next(false);
+
+    const result = guard.canActivate();
+
+    expect(result).toBe(true);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should redirect to dashboard when user is logged in', () => {
+    authServiceMock.isLoggedIn$.next(true);
+
+    const result = guard.canActivate();
+
+    expect(result).toBe(false);
+    expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 });

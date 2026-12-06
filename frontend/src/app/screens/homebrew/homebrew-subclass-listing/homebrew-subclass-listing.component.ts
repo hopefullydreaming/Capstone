@@ -70,7 +70,7 @@ export class HomebrewSubclassListingComponent {
   }
 
   toggleDrawer() {    
-    this.visible.set(!this.visible);
+    this.visible.set(!this.visible());
   }
 
   handleDrawerClose() {

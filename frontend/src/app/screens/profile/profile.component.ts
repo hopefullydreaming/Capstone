@@ -1,12 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { RouterOutlet, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 
 @Component({
-  imports: [
-    RouterOutlet
-  ],
+  imports: [],
   selector: 'app-profile',
   styleUrl: './profile.component.css',
   templateUrl: './profile.component.html',
