@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { PDFDocument, PDFName, rgb, PDFPage, PDFFont } from 'pdf-lib';
-import { ClassFeature, SpeciesFeature, Resource, SKILLS, TOOLS, ARMOR, ALL_WEAPONS } from "../models/models";
+import { ClassFeature, SpeciesFeature, Resource, SKILLS, TOOLS, ARMOR, ALL_WEAPONS, ClassOption } from "../models/models";
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import datatable from '@primeng/themes/aura/datatable';
+import { DataService } from './data.service';
 
 export interface StatBlock {
   str: number; dex: number; con: number; int: number; wis: number; cha: number;
@@ -25,11 +26,13 @@ export interface CharacterData {
   skills: any;
   saves: any;
   choices: any;
+  class_opts: any;
   resources: Resource[];
   background_feature?: string;
   background_feature_name?: string;
   class_features: ClassFeature[];
   species_features: SpeciesFeature[];
+  class_options: any[];
 }
 
 const GRAY = rgb(0.6, 0.6, 0.6);
@@ -46,6 +49,7 @@ export class GeneratePdfService {
   private readonly contentWidth = 318;
 
   http = inject(HttpClient);
+  dataService = inject(DataService);
 
   async generateAccessibleBooklet(data: CharacterData) {
 
@@ -79,22 +83,42 @@ export class GeneratePdfService {
       }
     })
 
-    data.class_features.forEach(f => {
+    for (let f of data.class_features) {
 
       let featureData = JSON.parse(f.data) ?? null;
       if (!!featureData.print) {
+
+        if (!!featureData.choice.class_option) {
+          let choice = data.class_opts[featureData.choice.class_option] ?? "NOT FOUND"
+          let opts = await this.getClassOptions(featureData.choice.class_option, data.level)
+          let options = opts.filter(o => choice.find((c: any) => c === o.name) === undefined)
+
+          let optStrs: string[] = []
+
+          options.forEach(o => {
+            optStrs.push(`${o.name}. ${o.description}`)
+          })
+
+          let str = `${featureData.print}\n${optStrs[0]}`
+
+          optStrs.shift();
+          optStrs.forEach((s: string) => str = `${str}\n${s}`)
+
+          featuresArray.push({ name: f.name, description: str });
+
+        }
+        else {
         let choice = data.choices[featureData.choice.id] ?? "NOT FOUND"
         let desc = featureData.choice.options.find((s: any) => {
           return s.name === choice
         }) ?? { desc: "NOT FOUND" }
         featuresArray.push({ name: f.name, description: `${featureData.print}\n${choice}. ${desc?.desc ?? 'no desc'}` });
       }
+      }
       else {
         featuresArray.push({ name: f.name, description: f.description });
       }
-    })
-
-
+    }
     this.paginateLongText(sequentialDoc, featuresArray, font);
 
     let currentTotalPages = sequentialDoc.getPageCount();
@@ -150,6 +174,10 @@ export class GeneratePdfService {
     const finalBytes = await finalBookletDoc.save();
     this.triggerDownload(finalBytes, `${data.name} Level ${data.level} ${data.class_name} Character Booklet`);
 
+  }
+
+  async getClassOptions(opt_id: string, level:number): Promise<ClassOption[]> {
+    return await firstValueFrom(this.dataService.getClassOptions(opt_id, level));
   }
 
   drawPage1(page: PDFPage, font: PDFFont, data: CharacterData) {

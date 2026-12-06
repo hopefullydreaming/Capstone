@@ -1,0 +1,17 @@
+<div class="flex flex-col p-4">
+    @if(showForm()){
+    <form [formGroup]="form" class="flex flex-col gap-4" (ngSubmit)="submit()">
+        <div class="flex flex-col gap-1 w-full">
+            <label for="arguments">Why would you like to have homebrew permissions:</label>
+            <textarea rows="8" cols="30" pTextarea formControlName="arguments"></textarea>
+        </div>
+
+        <button pButton pSize="small" type="submit" class="w-fit">Apply</button>
+    </form>
+    }
+    @else{
+    <div class="flex flex-col text-center">
+        <p>{{ msg() }}</p>
+    </div>
+    }
+</div>

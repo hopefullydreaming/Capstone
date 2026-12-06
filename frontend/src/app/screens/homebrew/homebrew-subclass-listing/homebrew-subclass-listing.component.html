@@ -1,17 +1,38 @@
-<p>homebrew-subclass-listing.component works!</p>
-<p-table [value]="subclasses()" [tableStyle]="{ 'min-width': '50rem' }">
-    <ng-template #header>
-        <tr>
-            <th>Class</th>
-            <th>Name</th>
-            <th>Description</th>
-        </tr>
+
+<p-drawer [(visible)]="visible" 
+          position="right"
+          (onHide)="handleDrawerClose()"
+          styleClass="w-full! sm:w-1/2! lg:w-1/3!">
+    <ng-template #headless>
+        <router-outlet></router-outlet>
     </ng-template>
-    <ng-template #body let-element>
-        <tr>
-            <td>{{ element.class_name }}</td>
-            <td>{{ element.name }}</td>
-            <td>{{ element.description }}</td>
-        </tr>
-    </ng-template>
-</p-table>
+</p-drawer>
+
+<div class="flex flex-col gap-4 p-4">
+    <div class="flex flex-row gap-2">
+        <button type="button" pButton (click)="addRow()">Add</button>
+    </div>
+    <p-table [value]="subclasses()" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header>
+            <tr>
+                <th>Class</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-element>
+            <tr>
+                <td>{{ element.class_name }}</td>
+                <td>{{ element.name }}</td>
+                <td>{{ element.description }}</td>
+                <td>
+                    <div class="flex flex-row gap-2">
+                        <button type="button" pButton (click)="editRow(element.row_id)">Edit</button>
+                        <button type="button" pButton (click)="deleteRow(element.row_id)">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

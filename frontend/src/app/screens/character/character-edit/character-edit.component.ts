@@ -193,6 +193,7 @@ export class CharacterEditComponent {
       level: this.char.level,
       name: this.char.name,
       class_name: this.char.class_name,
+      class_opts: this.data.class_opts,
       hit_dice: this.data.hit_dice,
       skills: this.data.skills,
       saves: this.data.saves,
@@ -296,13 +297,26 @@ export class CharacterEditComponent {
     let data = JSON.parse(feature.data);
 
     if (!!data.print) {
-      let choice = this.data.choices[data.choice.id] ?? "NOT FOUND"
 
-      let desc = data.choice.options.find((s: any) => {
-        return s.name === choice
-      })
+      if (!!data.choice.class_option) {
+        let choice = this.data.class_opts[data.choice.class_option] ?? "NOT FOUND"
+        let str = `${data.print} ${choice[0]}`
+        choice.shift();
+        choice.forEach((s: string) => str = `${str}, ${s}`)
 
-      return `${data.print} ${choice}. ${desc.desc}`
+        return str
+
+      }
+      else {
+        let choice = this.data.choices[data.choice.id] ?? "NOT FOUND"
+
+        let desc = data.choice.options.find((s: any) => {
+          return s.name === choice
+        })
+
+        return `${data.print} ${choice}. ${desc.desc}`
+      }
+
     }
 
     return feature.description

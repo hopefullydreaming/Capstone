@@ -1,12 +1,19 @@
 import { Component, signal, inject } from '@angular/core';
 import { DataService } from '../../../services/data.service';
 import { Subclass } from "../../../models/models";
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute, RouterOutlet, NavigationEnd } from '@angular/router';
 import { TableModule } from 'primeng/table';
+import { DrawerModule } from 'primeng/drawer';
+import { ButtonModule } from 'primeng/button';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [
     TableModule,
+    DrawerModule,
+    ButtonModule,
+    RouterOutlet,
   ],
   selector: 'app-homebrew-subclass-listing.component',
   styleUrl: './homebrew-subclass-listing.component.css',
@@ -16,40 +23,59 @@ export class HomebrewSubclassListingComponent {
 
   dataService = inject(DataService);
   router = inject(Router);
+  route = inject(ActivatedRoute);
 
   subclasses = signal<Subclass[]>([]);
+  visible = signal<boolean>(false);
+
+  constructor() {
+
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => {
+
+        if (this.visible() && this.route.firstChild === null) this.refreshData()
+        this.visible.set(this.route.firstChild !== null);
+      });
+
+  }
 
 
   ngOnInit() {
+
     this.refreshData();
+
   }
 
   refreshData() {
     this.dataService.getHBSubclasses().subscribe({
       next: (data: Subclass[]) => {
         this.subclasses.set(data);
-        console.log(data)
       },
       error: (err) => console.error(err)
     });
   }
 
-  // clickCharacter(row_id: number) {
-  //   this.router.navigate(['/character', row_id]);
-  // }
+  editRow(row_id: number) {
+    this.router.navigate([row_id], { relativeTo: this.route });
+    this.toggleDrawer();
+  }
 
-  // addCharacter() {
-  //   this.router.navigate(['/character/new']);
-  // }
+  deleteRow(row_id: number) {
+    this.dataService.deleteHBSublcass(row_id).subscribe(() => { this.refreshData(); });    
+  }
 
-  // delete(row_id: number) {
-  //   this.dataService.deleteCharacter(row_id).subscribe(() => {
-  //     this.refreshData();
-  //   });
-  // }
+  addRow() {
+    this.router.navigate(["add"], { relativeTo: this.route });
+    this.toggleDrawer();
+  }
 
-  // levelUp(row_id: number, char: any) {
-  //   this.router.navigate(['/character', row_id, 'level', char.level + 1], { replaceUrl: true, state: { level: char.level + 1, class_row_id: char.class_row_id } });
-  // }
+  toggleDrawer() {    
+    this.visible.set(!this.visible);
+  }
+
+  handleDrawerClose() {
+    this.router.navigate(["./"], { relativeTo: this.route });
+  }
+
 
 }

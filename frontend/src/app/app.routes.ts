@@ -65,6 +65,12 @@ export const routes: Routes = [
 
 
   {
+    path: "homebrew-apply",
+    loadComponent: () => import('./screens/homebrew-apply/homebrew-apply.component').then((m) => m.HomebrewApplyComponent),
+  },
+
+
+  {
     path: "homebrew",
     loadComponent: () => import('./screens/homebrew-dashboard/homebrew-dashboard.component').then((m) => m.HomebrewDashboardComponent),
     canActivate: [HomebrewGuard],
@@ -77,7 +83,19 @@ export const routes: Routes = [
       {
         path: "subclasses",
         loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/homebrew-subclass-listing.component').then((m) => m.HomebrewSubclassListingComponent),
-        canActivate: [HomebrewGuard]
+        canActivate: [HomebrewGuard],
+        children: [
+          {
+            path: "add",
+            loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
+            canActivate: [HomebrewGuard]
+          },
+          {
+            path: ":row_id",
+            loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
+            canActivate: [HomebrewGuard]
+          }
+        ]
       },
       {
         path: "species",

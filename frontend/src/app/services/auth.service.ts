@@ -88,13 +88,17 @@ export class AuthService {
   }
 
 
+  homebrewApply(body: any) {
+    return this.http.post<any>(`${this.apiUrl}/homebrew-apply`, body)
+  }
+
   resetPassword(body: any) {
     return this.http.post<any>(`${this.baseUrl}/reset-password`, body)
   }
 
 
   setPassword(body: any) {
-    return this.http.post<any>(`${this.baseUrl}/api/set-password`, body)
+    return this.http.post<any>(`${this.apiUrl}/set-password`, body)
   }
 
 

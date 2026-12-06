@@ -178,6 +178,13 @@ export type Source = {
 
 
 
+export type ClassOption = {
+  row_id: number;
+  name: string;
+  description: string;
+  feature_id: string;
+  prerequisite_level: number;
+}
 
 
 
@@ -283,50 +290,6 @@ export const ARMOR: Item[] = [
 ];
 
 
-export const ALL_WEAPONS: Item[] = [
-  { id: "simple", label: "Simple weapons" },
-  { id: "martial", label: "Martial weapons" },
-  { id: "club", label: "Club" },
-  { id: "dagger", label: "Dagger" },
-  { id: "greatclub", label: "Greatclub" },
-  { id: "handaxe", label: "Handaxe" },
-  { id: "javelin", label: "Javelin" },
-  { id: "hammer_light", label: "Light Hammer" },
-  { id: "mace", label: "Mace" },
-  { id: "quarterstaff", label: "Quarterstaff" },
-  { id: "sickle", label: "Sickle" },
-  { id: "spear", label: "Spear" },
-  { id: "crossbow_light", label: "Light Crossbow" },
-  { id: "dart", label: "Dart" },
-  { id: "shortbow", label: "Shortbow" },
-  { id: "sling", label: "Sling" },
-  { id: "battleaxe", label: "Battleaxe" },
-  { id: "flail", label: "Flail" },
-  { id: "glaive", label: "Glaive" },
-  { id: "greataxe", label: "Greataxe" },
-  { id: "greatsword", label: "Greatsword" },
-  { id: "halberd", label: "Halberd" },
-  { id: "lance", label: "Lance" },
-  { id: "longsword", label: "Longsword" },
-  { id: "maul", label: "Maul" },
-  { id: "morningstar", label: "Morningstar" },
-  { id: "pike", label: "Pike" },
-  { id: "rapier", label: "Rapier" },
-  { id: "scimitar", label: "Scimitar" },
-  { id: "shortsword", label: "Shortsword" },
-  { id: "trident", label: "Trident" },
-  { id: "warpick", label: "War Pick" },
-  { id: "warhammer", label: "Warhammer" },
-  { id: "whip", label: "Whip" },
-  { id: "blowgun", label: "Blowgun" },
-  { id: "crossbow_hand", label: "Hand Crossbow" },
-  { id: "crossbow_heavy", label: "Heavy Crossbow" },
-  { id: "longbow", label: "Longbow" },
-  { id: "net", label: "Net" },
-];
-
-
-
 export const SIMPLE_WEAPONS: Item[] = [
   { id: "club", label: "Club" },
   { id: "dagger", label: "Dagger" },
@@ -372,6 +335,14 @@ export const MARTIAL_WEAPONS: Item[] = [
 ];
 
 
+
+
+export const ALL_WEAPONS: Item[] = [
+  { id: "simple", label: "Simple weapons" },
+  { id: "martial", label: "Martial weapons" },
+  ...SIMPLE_WEAPONS,
+  ...MARTIAL_WEAPONS
+];
 
 
 

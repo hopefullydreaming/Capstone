@@ -25,7 +25,7 @@ export class ProfileComponent {
   }
 
   homebrewApply() {
-    console.log("PLACEHOLDER FOR HOMEBREW APPLY")
+    this.router.navigate(['/homebrew-apply'])
   }
 
   homebrewNav() {

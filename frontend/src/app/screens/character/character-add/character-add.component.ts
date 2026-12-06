@@ -285,6 +285,8 @@ export class CharacterAddComponent {
     let armor: string[] = [];
     let weapons: string[] = [];
 
+    let choices = [];
+
     this.dataService.getSpeciesFeatures(species_row_id, subspecies_row_id).subscribe({
       next: (d: SpeciesFeature[]) => {
         this.speciesFeatures.set(d);
@@ -306,6 +308,9 @@ export class CharacterAddComponent {
               else if (!features.speed) {
                 features = { ...features, speed: featureData.speed };
               }
+            }
+            if (!!featureData.choice) {
+              choices.push(featureData.choice);
             }
             if (!!featureData.skills) {
               skills = { ...skills, ...featureData.skills };
@@ -373,7 +378,7 @@ export class CharacterAddComponent {
         }
 
         this.dataService.putCharacterData(payload, this.row_id()).subscribe(() => {
-          this.router.navigate(['/character', this.row_id(), 'level', 1], { replaceUrl: true, state: { level: level, classObj: classObj } })
+          this.router.navigate(['/character', this.row_id(), 'level', 1], { replaceUrl: true, state: { level: level, classObj: classObj, choices: choices } })
         });
 
       },

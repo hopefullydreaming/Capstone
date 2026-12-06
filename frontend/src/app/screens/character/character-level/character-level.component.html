@@ -97,10 +97,40 @@
     </div>
     }
 
+    @if(toolArray()?.controls?.length > 0){
+    <div formArrayName="toolArray" class="flex flex-col gap-4 items-center mt-6">
+        <p>{{ toolLabel() }}</p>
+        @for (skillGroup of toolArray().controls; track skillGroup; let i = $index) {
+        <p-select [options]="toolChoices" [placeholder]="toolPlaceholder()" [formControl]="skillGroup">
+        </p-select>
+        }@empty {
+        <p>no tool</p>
+        }
+    </div>
+    }
+
     @if(choiceArray()?.controls?.length > 0){
     <div formArrayName="choiceArray" class="flex flex-col gap-4 items-center mt-6">
         @for (choice of choiceArray().controls; track choice; let i = $index;) {
         <p-select [options]="choiceOptions" optionLabel="name" optionValue="name" placeholder="Choice" [formControl]="choice">
+            <ng-template #item let-item>
+                <div [pTooltip]="item.decription">
+                    <p>{{ item.name }}</p>
+                </div>
+            </ng-template>
+        </p-select>
+        }@empty {
+        <p>no choice</p>
+        }
+    </div>
+    }
+
+    @if(classOptArray()?.controls?.length > 0){
+    <div formArrayName="classOptArray" class="flex flex-col gap-4 items-center mt-6">
+        <p>{{ classOptLabel() }}</p>
+        @for (choice of classOptArray().controls; track choice; let i = $index;) {
+
+        <p-select [options]="classOptChoices()" optionLabel="name" optionValue="name" [placeholder]="classOptPlaceholder()" [formControl]="choice">
             <ng-template #item let-item>
                 <div [pTooltip]="item.decription">
                     <p>{{ item.name }}</p>

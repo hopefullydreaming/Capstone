@@ -86,18 +86,11 @@ app.post('/signupattempt', async (req, res) => {
       homebrew_row_id: null
     };
 
-    // Sign token
-    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
 
-    const isProduction = process.env.NODE_ENV === 'production';
+    let token = createToken(payload)
 
-    res.cookie("SESSIONID", token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 1000
-    });
+    res.cookie("SESSIONID", token.token, token.params);
+
     res.json({ message: 'Login successful', username, homebrew_row_id: null });
 
     res.send(result);
@@ -139,17 +132,9 @@ app.post('/loginattempt', async (req, res) => {
           homebrew_row_id: homebrew_row_id
         };
 
-        const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
+        let token = createToken(payload)
 
-        const isProduction = process.env.NODE_ENV === 'production';
-
-        res.cookie("SESSIONID", token, {
-          httpOnly: true,
-          secure: isProduction,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 60 * 60 * 1000
-        });
+        res.cookie("SESSIONID", token.token, token.params);
 
         res.json({ message: 'Login successful', username, homebrew_row_id });
 
@@ -164,6 +149,25 @@ app.post('/loginattempt', async (req, res) => {
   }
 
 });
+
+function createToken(payload) {
+
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: isProduction ? '1h' : '8h' });
+
+  return {
+    token: token,
+    params: {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: isProduction ? 60 * 60 * 1000 : 60 * 60 * 1000 * 8
+    }
+  }
+
+}
 
 function checkPasswordValidity(password) {
   const is8Char = password.length >= 8;
@@ -285,7 +289,8 @@ app.post('/reset-password', async (req, res) => {
   }
 });
 
-app.post('/logout', function(req, res) {
+app.post('/logout', function (req, res) {
+
   const isProduction = process.env.NODE_ENV === 'production';
 
   res.clearCookie('SESSIONID', {
@@ -311,6 +316,32 @@ const authenticateJWT = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(403).json({ message: 'Invalid or expired token' });
+  }
+};
+
+
+
+// Middleware for JWT verification and verify homebrewer
+const authenticateHomebrewerJWT = (req, res, next) => {
+
+  if (!req.headers.cookie) {
+    return res.status(401).json({ message: 'Token missing' });
+  }
+
+  const token = req.headers.cookie.slice(10);
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+
+    if (req.user.homebrew_row_id == null) {
+      res.status(401).json({ message: "Logged In User is not a homebrewer" });
+    }
+
+
     next();
   } catch (error) {
     return res.status(403).json({ message: 'Invalid or expired token' });
@@ -358,6 +389,70 @@ app.post('/api/set-password', authenticateJWT, async (req, res) => {
     res.status(500).json({ message: 'Server error while resetting password.' });
   }
 });
+
+
+
+app.post('/api/homebrew-apply', authenticateJWT, async (req, res) => {
+
+  try {
+    const query = 'SELECT * FROM users WHERE username = ?';
+    const results = await db.query(query, [req.user.username])
+
+    if (results.length > 0) {
+      const user = results[0][0];
+
+      if (user.homebrew_request_pending) {
+
+        return res.status(200).json({ message: 'you have already requested homebrew permissions. please wait for your request to be approved' });
+      }
+      else {
+
+        if (user.homebrew_row_id != null) {
+
+          return res.status(200).json({ message: 'you have already have homebrew permissions.' });
+        }
+        else {
+
+          let adminEmail = process.env.ADMIN_EMAIL
+
+          const { error } = await resend.emails.send({
+            from: 'Support <no-reply@hope-hemingway-capstone-project.ca>',
+            to: [adminEmail],
+            subject: 'Homebrew Application',
+            html: `
+        <p>${user.username} requested homebrew permissions.</p>
+        <p>Reasons: </p>
+        <p>${req.body.arguments}</p>
+      `,
+          });
+
+          if (error) {
+            return res.status(500).json({ message: 'Failed to send request email.' });
+          }
+
+
+          let sql = `UPDATE users
+               SET homebrew_request_pending = ?
+
+               WHERE row_id = ?;`;
+
+          const result = await db.query(sql, [true, user.row_id], async (err, result) => {
+            if (err) throw err;
+          });
+
+
+        }
+      }
+
+    }
+
+    res.status(200).json({ message: 'your request has been sent.' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error while sending email.' });
+  }
+
+});
+
 
 //#endregion
 
@@ -425,6 +520,22 @@ app.get('/api/class_data/:class_row_id', authenticateJWT, async (req, res) => {
     });
 
     res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/class_options/:level/:option_id', authenticateJWT, async (req, res) => {
+  let level = req.params.level;
+  let option_id = req.params.option_id;
+  try {
+    let sql = `SELECT * FROM class_options WHERE feature_id = ? AND (prerequisite_level IS NULL OR prerequisite_level <= ?);`;
+
+    const [rows] = await db.query(sql, [option_id, level], async (err, result) => {
+      if (err) throw err;
+    });
+
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -623,6 +734,7 @@ app.get('/api/character', authenticateJWT, async (req, res) => {
 // Get one character
 app.get('/api/character/:row_id', authenticateJWT, async (req, res) => {
   try {
+
     const row_id = req.params.row_id;
     const query = `SELECT 
             
@@ -857,7 +969,7 @@ app.get('/api/class_features/:class_row_id/:subclass_row_id/:level', authenticat
 //#region homebrew
 
 // Get all species
-app.get('/api/homebrew/species', authenticateJWT, async (req, res) => {
+app.get('/api/homebrew/species', authenticateHomebrewerJWT, async (req, res) => {
   let homebrew_row_id = req.user.homebrew_row_id;
 
   if (!!homebrew_row_id) {
@@ -890,7 +1002,7 @@ app.get('/api/homebrew/species', authenticateJWT, async (req, res) => {
 
 
 // Get all subspecies
-app.get('/api/homebrew/subspecies/', authenticateJWT, async (req, res) => {
+app.get('/api/homebrew/subspecies/', authenticateHomebrewerJWT, async (req, res) => {
   let homebrew_row_id = req.user.homebrew_row_id;
 
   if (!!homebrew_row_id) {
@@ -923,7 +1035,7 @@ app.get('/api/homebrew/subspecies/', authenticateJWT, async (req, res) => {
 
 
 // Get all classes
-app.get('/api/homebrew/class', authenticateJWT, async (req, res) => {
+app.get('/api/homebrew/class', authenticateHomebrewerJWT, async (req, res) => {
   let homebrew_row_id = req.user.homebrew_row_id;
 
   if (!!homebrew_row_id) {
@@ -946,11 +1058,9 @@ app.get('/api/homebrew/class', authenticateJWT, async (req, res) => {
 app.get('/api/homebrew/subclass/', authenticateJWT, async (req, res) => {
   let homebrew_row_id = req.user.homebrew_row_id;
 
-  if (!!homebrew_row_id) {
-    console.log("HAS HOMEBREW ID: ", homebrew_row_id)
-    try {
+  try {
 
-      const query = `SELECT 
+    const query = `SELECT 
 
             a.row_id, a.name, a.description, 
             a.class_row_id, a.source_row_id, 
@@ -965,20 +1075,323 @@ app.get('/api/homebrew/subclass/', authenticateJWT, async (req, res) => {
             WHERE a.source_row_id = ?`
 
 
-      const [rows] = await db.query(query, [homebrew_row_id], async (err, result) => {
+    const [rows] = await db.query(query, [homebrew_row_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// get one subclass
+app.get('/api/homebrew/subclass/:row_id', authenticateJWT, async (req, res) => {
+  let homebrew_row_id = req.user.homebrew_row_id;
+  let row_id = +req.params.row_id;
+
+  try {
+
+    const query = `SELECT 
+
+            a.row_id, a.name, a.description, 
+            a.class_row_id, a.source_row_id, 
+            b.name AS class_name, c.name AS source_name
+
+            FROM subclasses AS a
+            INNER JOIN classes AS b
+            ON b.row_id = a.class_row_id
+            INNER JOIN sources AS c
+            ON c.row_id = a.source_row_id
+
+            WHERE a.source_row_id = ? AND a.row_id = ?`
+
+
+    const [rows] = await db.query(query, [homebrew_row_id, row_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+// post subclass
+app.post('/api/homebrew/subclass/', authenticateJWT, async (req, res) => {
+  let homebrew_row_id = req.user.homebrew_row_id;
+
+  try {
+
+    let sql = `INSERT INTO subclasses (row_id, class_row_id, name, description, source_row_id) VALUES (?)`;
+
+    const values = [[
+      null,
+      req.body.class_row_id,
+      req.body.name,
+      req.body.description,
+      homebrew_row_id
+    ]];
+
+    const result = await db.query(sql, values);
+
+    let subclass_row_id = result[0]["insertId"];
+
+
+    let sql_class = `SELECT * FROM classes WHERE row_id = ?;`;
+
+    const [c_rows] = await db.query(sql_class, [req.body.class_row_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+    let data = JSON.parse(c_rows[0].data);
+
+    let subclass_levels = [...data.subclasslevels];
+
+
+    let sql_sub = `INSERT INTO class_features (row_id, class_row_id, subclass_row_id, level, name, description, data) VALUES (?)`;
+
+
+    for (let level of subclass_levels) {
+
+      const values_sub = [[
+        null,
+        req.body.class_row_id,
+        subclass_row_id,
+
+        level,
+
+        `level ${level} feature name`,
+        `level ${level} feature description`,
+
+        "{}"
+      ]];
+
+
+      const [sub_rows] = await db.query(sql_sub, values_sub, async (err, result) => {
         if (err) throw err;
       });
 
-      res.json(rows);
-    } catch (err) {
-      console.error(err)
-      res.status(500).json({ error: err.message });
     }
+
+    res.send(result);
+
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  else {
-    res.status(401).json({ message: "Logged In User is not a homebrewer" });
+
+});
+
+// put subclass
+app.put('/api/homebrew/subclass/:row_id', authenticateJWT, async (req, res) => {
+  let homebrew_row_id = req.user.homebrew_row_id;
+
+  let row_id = req.body.row_id;
+  let route_row_id = req.params.row_id;
+
+  let name = req.body.name;
+  let description = req.body.description;
+
+  try {
+
+    if (route_row_id == row_id) {
+
+      const source = await db.query('SELECT source_row_id FROM subclasses WHERE row_id = ?', [row_id], async (err, results) => {
+        if (err) throw err;
+      });
+
+      let source_row_id = source[0][0].source_row_id
+
+      if (source_row_id == homebrew_row_id) {
+
+        let sql = `UPDATE subclasses
+               SET name = ?
+               , description = ?
+
+               WHERE row_id = ?;`;
+
+
+        const result = await db.query(sql, [name, description, row_id], async (err, result) => {
+          if (err) throw err;
+        });
+
+        res.send(result);
+      } else {
+        res.status(401).send('Invalid credentials');
+      }
+    } else {
+      res.status(401).send('row id doesnt match');
+    }
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+
+});
+
+
+// delete one subclass
+app.delete('/api/homebrew/subclass/:row_id', authenticateJWT, async (req, res) => {
+
+  try {
+    let row_id = req.params.row_id;
+    let homebrew_row_id = req.user.homebrew_row_id;
+
+
+    // delete the subclass features
+    const f_query = 'DELETE FROM class_features WHERE subclass_row_id = ?';
+    const f_result = await db.query(f_query, [row_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+
+    // delete the subclass
+    const query = 'DELETE FROM subclasses WHERE row_id = ? AND source_row_id = ?';
+    const result = await db.query(query, [row_id, homebrew_row_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+    res.send(result);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
+
+
+
+
+// Get spcific subclasses
+app.get('/api/homebrew/class_features/:class_row_id/:subclass_row_id', authenticateJWT, async (req, res) => {
+  try {
+    // sanitize
+    let class_id = req.params.class_row_id;
+    let subclass_id = req.params.subclass_row_id;
+    let homebrew_row_id = req.user.homebrew_row_id;
+
+    const query = `SELECT 
+            
+            a.row_id, a.name, a.description, a.level,
+            a.class_row_id, a.subclass_row_id,  a.data,
+            b.name AS class_name, c.name AS subclass_name
+
+            FROM class_features AS a
+            
+            INNER JOIN classes AS b
+            ON b.row_id = a.class_row_id
+            AND b.row_id = ?
+            LEFT JOIN subclasses AS c
+            ON c.row_id = a.subclass_row_id
+
+            WHERE c.source_row_id = ?
+            AND a.subclass_row_id = ?
+                        
+            ORDER BY a.level, a.row_id`
+
+    const [rows] = await db.query(query, [class_id, homebrew_row_id, subclass_id], async (err, result) => {
+      if (err) throw err;
+    });
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+// post class feature
+app.post('/api/homebrew/class_feature/', authenticateJWT, async (req, res) => {
+
+  try {
+
+    let sql = `INSERT INTO class_features (row_id, class_row_id, subclass_row_id, level, name, description, data) VALUES (?)`;
+
+    const values = [[
+      null,
+      req.body.class_row_id,
+      req.body.subclass_row_id,
+      req.body.level,
+      req.body.name,
+      req.body.description,
+      "{}"
+    ]];
+
+    const result = await db.query(sql, values);
+
+    res.send(result);
+
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+
+});
+
+
+
+
+
+// put class feature
+app.put('/api/homebrew/class_feature/:row_id', authenticateJWT, async (req, res) => {
+  let homebrew_row_id = req.user.homebrew_row_id;
+
+  let row_id = req.body.row_id;
+  let route_row_id = req.params.row_id;
+
+  let name = req.body.name;
+  let description = req.body.description;
+
+
+  try {
+
+    if (route_row_id == row_id) {
+
+      let permsQuery = `SELECT 
+                        b.source_row_id 
+
+                        FROM class_features AS a
+
+                        INNER JOIN subclasses AS b
+                        ON b.row_id = a.subclass_row_id
+                        
+                        WHERE a.row_id = ?`
+
+      const source = await db.query(permsQuery, [row_id], async (err, results) => {
+        if (err) throw err;
+      });
+
+      let source_row_id = source[0][0].source_row_id
+
+
+      if (source_row_id == homebrew_row_id) {
+
+        let sql = `UPDATE class_features
+               SET name = ?
+               , description = ?
+
+               WHERE row_id = ?;`;
+
+        const result = await db.query(sql, [name, description, row_id], async (err, result) => {
+          if (err) throw err;
+        });
+
+        res.send(result);
+      } else {
+        res.status(401).send('Invalid credentials');
+      }
+    } else {
+      res.status(401).send('row id doesnt match');
+    }
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+
+});
+
 
 
 

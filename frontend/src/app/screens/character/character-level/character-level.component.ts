@@ -1,8 +1,7 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { DataService } from '../../../services/data.service';
 import {
-  Class, Subclass, Species, Subspecies, Background, CharacterPayload,
-  ClassFeature, SpeciesFeature, Resource, CharacterRecord, SKILLS
+  Class, ClassFeature, SpeciesFeature, CharacterRecord, SKILLS, TOOLS, ClassOption
 } from "../../../models/models";
 import { Router, ActivatedRoute } from '@angular/router'
 import { combineLatest } from 'rxjs';
@@ -70,17 +69,30 @@ export class CharacterLevelComponent {
 
   skillChoices: any[] = [];
   expChoices: any[] = [];
+  toolChoices: any[] = [];
+
+  speciesChoices: any[] = [];
+  classOptChoices = signal<ClassOption[]>([]);
 
   expLevel: number;
   expLabel = signal<string>("")
   expPlaceholder = signal<string>("")
+  
+  toolLabel = signal<string>("")
+  toolPlaceholder = signal<string>("")
+  
+  classOptLabel = signal<string>("")
+  classOptPlaceholder = signal<string>("")
+  classOptId: string = "";
 
   level: number;
   targetLevel: number;
 
   skillArray = signal<FormArray<FormControl>>(null);
   expArray = signal<FormArray<FormControl>>(null);
+  toolArray = signal<FormArray<FormControl>>(null);
   choiceArray = signal<FormArray<FormControl>>(null);
+  classOptArray = signal<FormArray<FormControl>>(null);
 
   form: FormGroup = this.fb.group({
     asiType: [null],
@@ -105,12 +117,24 @@ export class CharacterLevelComponent {
     });
 
     this.targetLevel = history.state.level
+    this.speciesChoices = history.state.choices
 
     this.skillArray.set(null);
     this.expArray.set(null);
     this.choiceArray.set(null);
     this.choiceOptions = [];
     this.choiceId = "";
+    this.classOptId = "";
+
+
+
+    if (this.speciesChoices?.length > 0) {
+      this.speciesChoices.forEach(c => {
+        this.addChoice(c)
+      })
+    }
+
+
 
     this.dataService.getCharacterRecord(this.row_id()).subscribe({
       next: (data: CharacterRecord) => {
@@ -230,6 +254,56 @@ export class CharacterLevelComponent {
       this.choiceArray.set(choicesArray);
     }
 
+    if (choiceObj.class_option) {
+
+      this.dataService.getClassOptions(choiceObj.class_option, this.level).subscribe((val: ClassOption[]) => {
+
+        this.classOptId = choiceObj.class_option;
+
+        let existing: Array<any> = this.data.class_opts[this.classOptId] ?? [];
+
+
+        let availableOpts = val.filter(o => existing.find(e => e === o.name) === undefined)
+
+        this.classOptChoices.set(availableOpts)
+
+        let classOptsArray = this.fb.array([])
+        this.classOptPlaceholder.set(choiceObj.placeholder);
+        this.classOptLabel.set(choiceObj.label);
+
+        for (let i = 0; i < choiceObj.number; i++) {
+          classOptsArray.push(new FormControl(null, [Validators.required]))
+          classOptsArray.at(i).updateValueAndValidity();
+        }
+        this.form.registerControl("classOptArray", classOptsArray)
+
+        this.classOptArray.set(classOptsArray);
+      })
+
+    }
+
+
+    if (choiceObj.tools) {
+
+      this.toolChoices = TOOLS.filter(s => choiceObj.tools.find((skill: any) => skill === s.id) !== undefined);
+
+      let toolsArray = this.fb.array([]);
+      this.toolLabel.set(choiceObj.label);
+      this.toolPlaceholder.set(choiceObj.placeholder);
+
+      for (let i = 0; i < choiceObj.number; i++) {
+        toolsArray.push(new FormControl(null, [Validators.required]));
+      }
+
+      this.form.registerControl("toolArray", toolsArray);
+
+      this.toolArray.set(toolsArray);
+
+    }
+    else {
+      this.toolArray.set(null);
+    }
+
     if (choiceObj.exp) {
 
       this.expChoices = SKILLS.filter(s => choiceObj.exp.find((skill: any) => skill === s.id) !== undefined);
@@ -297,6 +371,14 @@ export class CharacterLevelComponent {
 
     }
 
+    let tools = this.data.tools
+
+    if (this.toolArray() != null) {
+      let values = this.toolArray().getRawValue();
+      for (let s in values) tools[values[s].id] = 1;
+
+    }
+
 
     if (this.isAsiLevel()) {
       let values = this.form.getRawValue();
@@ -328,6 +410,15 @@ export class CharacterLevelComponent {
 
     }
 
+    let class_opts = this.data.class_opts ?? {}
+    let opt = class_opts[this.classOptId] ?? [];
+
+    if (this.classOptArray() != null) {
+      let values = this.classOptArray().getRawValue();
+      for (let s in values) opt.push(values[s]);
+      class_opts[this.classOptId] = opt
+    }
+
     let conMod = Math.floor((stats.constitution - 10) / 2);
     let maxHp;
 
@@ -347,11 +438,12 @@ export class CharacterLevelComponent {
           ...features,
           speed: this.data.speed,
           saves: this.data.saves,
-          tools: this.data.tools,
+          tools: tools,
           armor: this.data.armor,
           weapons: this.data.weapons,
           skills: skills,
           choices: choices,
+          class_opts: class_opts,
           max_hp: maxHp,
           hit_dice: this.data.hit_dice,
           resources: [...this.data.resources, ...resources],

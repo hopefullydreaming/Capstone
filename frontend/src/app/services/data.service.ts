@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
-  Class, Subclass, Species, Subspecies, ClassFeature, SpeciesFeature, Source,
+  Class, Subclass, Species, Subspecies, ClassFeature, SpeciesFeature, Source, ClassOption,
   CharacterListing, CharacterRecord, Background, CharacterPayload, CharacterDetail
 } from "../models/models"
 
@@ -36,6 +36,10 @@ export class DataService {
   putCharacterName(data: any, row_id: number) {
     return this.http.put<any>(`${this.apiUrl}/character/name/${row_id}`, data);
   }
+  
+  getClassOptions(option_id: string, level: number): Observable<ClassOption[]> {
+    return this.http.get<ClassOption[]>(`${this.apiUrl}/class_options/${level}/${option_id}`);
+  }  
   
   getBackgrounds(): Observable<Background[]> {
     return this.http.get<Background[]>(`${this.apiUrl}/background`);
@@ -89,9 +93,43 @@ export class DataService {
     return this.http.get<Class[]>(`${this.apiUrlHomebrew}/class`);
   }
 
+
+
+
+
   getHBSubclasses(): Observable<Subclass[]> {
     return this.http.get<Subclass[]>(`${this.apiUrlHomebrew}/subclass`);
   }
+
+  getOneHBSubclasses(row_id: number): Observable<Subclass> {
+    return this.http.get<Subclass>(`${this.apiUrlHomebrew}/subclass/${row_id}`);
+  }
+
+  postHBSubclass(payload: any) {
+    return this.http.post<any>(`${this.apiUrlHomebrew}/subclass`, payload);
+  }
+
+  putHBSubclass(data: any, row_id: number) {
+    return this.http.put<any>(`${this.apiUrlHomebrew}/subclass/${row_id}`, data);
+  }
+
+  deleteHBSublcass(row_id: number) {
+    return this.http.delete<any>(`${this.apiUrlHomebrew}/subclass/${row_id}`);
+  }
+
+
+
+
+
+  getHBClassFeatures(class_row_id: number, subclass_row_id: number): Observable<ClassFeature[]> {
+    return this.http.get<ClassFeature[]>(`${this.apiUrlHomebrew}/class_features/${class_row_id}/${subclass_row_id}`);
+  }
+
+  putHBClassFeature(data: any, row_id: number) {
+    return this.http.put<any>(`${this.apiUrlHomebrew}/class_feature/${row_id}`, data);
+  }
+
+
 
   getHBSpecies(): Observable<Species[]> {
     return this.http.get<Species[]>(`${this.apiUrlHomebrew}/species`);
