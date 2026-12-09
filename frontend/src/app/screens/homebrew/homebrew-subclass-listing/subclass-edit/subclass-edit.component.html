@@ -65,7 +65,7 @@
 
         <div class="flex flex-col gap-1 w-full">
             <label for="class_row_id">Class:</label>
-            <p-select [options]="classes()" optionLabel="name" optionValue="row_id" placeholder="Select a Class" formControlName="class_row_id">
+            <p-select [options]="classes()" optionLabel="name" optionValue="row_id" placeholder="Select a Class" formControlName="class_row_id" id="hbSubclassClass">
             </p-select>
         </div>
 
@@ -79,7 +79,7 @@
 
         <div class="flex flex-col gap-1 w-full">
             <label for="description">Description:</label>
-            <textarea rows="8" cols="30" pTextarea formControlName="description"></textarea>
+            <textarea rows="8" cols="30" pTextarea formControlName="description" id="hbSubclassDesc"></textarea>
             <p class="text-red-300">{{ msg() }}</p>
         </div>
 
