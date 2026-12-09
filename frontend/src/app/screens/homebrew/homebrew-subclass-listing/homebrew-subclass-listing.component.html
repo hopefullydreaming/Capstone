@@ -39,7 +39,7 @@
             </tr>
         </ng-template>
         <ng-template #body let-element>
-            <tr (click)="editRow(element.row_id)" id="'editSubclass_' + element.row_id">
+            <tr (click)="editRow(element.row_id)" [id]="'editSubclass_' + element.name">
                 <td>{{ element.class_name }}</td>
                 <td>{{ element.name }}</td>
                 <td class=" hidden sm:table-cell">{{ element.description }}</td>
