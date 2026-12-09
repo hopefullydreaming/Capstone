@@ -52,12 +52,6 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 const PORT = process.env.PORT || 3000;
 
-app.use((req, res, next) => {
-  res.setHeader("Content-Security-Policy", "frame-ancestors 'none';");
-  res.setHeader("X-Frame-Options", "DENY");
-  next();
-});
-
 
 // #region auth
 app.get('/health', async (req, res) => {
