@@ -76,7 +76,7 @@
     <div formArrayName="skillArray" class="flex flex-col gap-4 items-center mt-6">
         <p>Background Skills</p>
         @for (skillGroup of skillArray().controls; track skillGroup; let i = $index) {
-        <p-select [options]="skillChoices" placeholder="Skill Choice" [formControl]="skillGroup">
+        <p-select [options]="skillChoices" placeholder="Skill Choice" [formControl]="skillGroup" [id]="'skill_' + i">
         </p-select>
 
         } @empty {
@@ -89,7 +89,7 @@
     <div formArrayName="expArray" class="flex flex-col gap-4 items-center mt-6">
         <p>{{ expLabel() }}</p>
         @for (skillGroup of expArray().controls; track skillGroup; let i = $index) {
-        <p-select [options]="expChoices" [placeholder]="expPlaceholder()" [formControl]="skillGroup">
+        <p-select [options]="expChoices" [placeholder]="expPlaceholder()" [formControl]="skillGroup" [id]="'exp_' + i">
         </p-select>
         }@empty {
         <p>no exp</p>
@@ -101,7 +101,7 @@
     <div formArrayName="toolArray" class="flex flex-col gap-4 items-center mt-6">
         <p>{{ toolLabel() }}</p>
         @for (skillGroup of toolArray().controls; track skillGroup; let i = $index) {
-        <p-select [options]="toolChoices" [placeholder]="toolPlaceholder()" [formControl]="skillGroup">
+        <p-select [options]="toolChoices" [placeholder]="toolPlaceholder()" [formControl]="skillGroup" [id]="'tool_' + i">
         </p-select>
         }@empty {
         <p>no tool</p>
@@ -112,7 +112,7 @@
     @if(choiceArray()?.controls?.length > 0){
     <div formArrayName="choiceArray" class="flex flex-col gap-4 items-center mt-6">
         @for (choice of choiceArray().controls; track choice; let i = $index;) {
-        <p-select [options]="choiceOptions" optionLabel="name" optionValue="name" placeholder="Choice" [formControl]="choice">
+        <p-select [options]="choiceOptions" optionLabel="name" optionValue="name" placeholder="Choice" [formControl]="choice" [id]="'choice_' + i">
             <ng-template #item let-item>
                 <div [pTooltip]="item.decription">
                     <p>{{ item.name }}</p>
@@ -130,7 +130,7 @@
         <p>{{ classOptLabel() }}</p>
         @for (choice of classOptArray().controls; track choice; let i = $index;) {
 
-        <p-select [options]="classOptChoices()" optionLabel="name" optionValue="name" [placeholder]="classOptPlaceholder()" [formControl]="choice">
+        <p-select [options]="classOptChoices()" optionLabel="name" optionValue="name" [placeholder]="classOptPlaceholder()" [formControl]="choice" [id]="'class_opt_' + i">
             <ng-template #item let-item>
                 <div [pTooltip]="item.decription">
                     <p>{{ item.name }}</p>
