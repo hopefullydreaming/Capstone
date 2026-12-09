@@ -1,5 +1,6 @@
 const express = require('express');
 const { Resend } = require('resend');
+const helmet = require('helmet');
 
 const jwt = require('jsonwebtoken');
 const bodyParser = require('body-parser');
@@ -13,12 +14,36 @@ const uuid = require('uuid');
 if (process.env.NODE_ENV !== 'production') {
   process.loadEnvFile();
 }
+
 const app = express();
+
+app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'"],
+      imgSrc: ["'self'", "data:"],
+      fontSrc: ["'self'"],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      mediaSrc: ["'self'"],
+      frameSrc: ["'none'"],
+      workerSrc: ["'self'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+    },
+  })
+);
+
 app.use(cors({
   origin: process.env.FRONTEND_URL,
   credentials: true
 }));
+
 app.use(express.json());
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 app.use(bodyParser.json());
