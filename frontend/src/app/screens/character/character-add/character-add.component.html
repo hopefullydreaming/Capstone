@@ -1,5 +1,5 @@
 <div class="p-4">
-    <p (click)="toggleFilters()">Filter</p>
+    <p (click)="toggleFilters()" id="toggleFilterButton">Filter</p>
     @if(showFilters()){
     <div class="flex flex-col items-center">
         <form [formGroup]="filterForm" class="flex flex-row mx-auto gap-4 mt-6">

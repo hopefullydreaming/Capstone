@@ -245,8 +245,8 @@
                 </div>
                 <p class="text-red-400">{{ error() }}</p>
                 <div class="flex flex-row justify-end gap-4">
-                    <button type="button" pButton severity="secondary" variant="outlined" (click)="toggleDialogVisable()">Cancel</button>
-                    <button type="submit" pButton >Save</button>
+                    <button type="button" pButton severity="secondary" variant="outlined" (click)="toggleDialogVisable()" id="cancelDialogButton">Cancel</button>
+                    <button type="submit" pButton id="saveDialogButton">Save</button>
                 </div>
             </form>
         </ng-template>
