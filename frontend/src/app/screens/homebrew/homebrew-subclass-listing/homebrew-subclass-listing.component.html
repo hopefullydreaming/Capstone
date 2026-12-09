@@ -45,7 +45,7 @@
                 <td class=" hidden sm:table-cell">{{ element.description }}</td>
                 <td>
                     <div class="flex flex-row gap-2">
-                        <button type="button" pButton iconOnly rounded severity="primary" size="small" variant="text" (click)="deleteRow($event, element.row_id)" id="'deleteSubclass_' + element.row_id">
+                        <button type="button" pButton iconOnly rounded severity="primary" size="small" variant="text" (click)="deleteRow($event, element.row_id)" [id]="'deleteSubclass_' + element.row_id">
                             <i class="pi pi-trash"></i>
                         </button>
                     </div>
