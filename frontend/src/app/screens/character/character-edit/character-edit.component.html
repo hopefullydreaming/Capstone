@@ -11,13 +11,13 @@
         </div>
 
         <div class="flex flex-row gap-4 items-center">
-            <button type="button" pButton (click)="levelUp(character().row_id)" [disabled]="char.level == 20">{{ char.level == 20 ? "Max Level" : "Level Up" }}</button>
+            <button type="button" pButton (click)="levelUp(character().row_id)" [disabled]="char.level == 20" id="levelUp">{{ char.level == 20 ? "Max Level" : "Level Up" }}</button>
 
-            <button type="button" pButton (click)="toggleDialogVisable()">Edit Character</button>
+            <button type="button" pButton (click)="toggleDialogVisable()" id="editChar">Edit Character</button>
 
-            <button type="button" pButton (click)="downloadPdf(character().row_id)">Download PDF</button>
+            <button type="button" pButton (click)="downloadPdf(character().row_id)" id="download">Download PDF</button>
 
-            <button type="button" pButton (click)="delete()">Delete Character</button>
+            <button type="button" pButton (click)="delete()" id="deleteChar">Delete Character</button>
         </div>
 
     </div>
