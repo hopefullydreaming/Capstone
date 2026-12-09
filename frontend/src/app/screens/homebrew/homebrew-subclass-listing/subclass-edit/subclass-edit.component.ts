@@ -155,6 +155,9 @@ export class SubclassEditComponent {
       this.msg.set("FORM INVAID")
       return;
     }
+    if (!this.featureForm.dirty) {
+      this.router.navigate([".."], { relativeTo: this.route })
+    }
 
     this.classFeatureArray().controls.forEach((f) => {
       if(f.dirty){

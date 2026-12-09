@@ -1,15 +1,17 @@
-<div class="flex flex-col gap-4 h-screen">
-    <div class="p-4 pb-0">
-        <p>Edit Subclass</p>
+<div class="flex flex-col gap-2 h-screen">
+
+    <div class="p-4 pb-0 flex flex-row gap-2 justify-between items-center">
+        <p class="text-2xl leading-none align-middle">Edit Subclass</p>
         @if(classFeatureArray()){
-        <button pButton pSize="small" type="button" class="w-fit" (click)="toggleShowFeatures()">Features</button>
+        <button type="button" size="small" pButton (click)="toggleShowFeatures()">Features</button>
         }
     </div>
+
     @if(showFeatures() && classFeatureArray()){
 
-    <form [formGroup]="featureForm" class="flex flex-col gap-4 p-4 pt-0 overflow-y-auto" (ngSubmit)="submitFeatures()">
+    <form [formGroup]="featureForm" class="flex flex-col gap-4 pb-4 overflow-y-auto" (ngSubmit)="submitFeatures()">
 
-        <p-accordion formArrayName="features" [multiple]="true" class="w-full max-w-md" value="0">
+        <p-accordion formArrayName="features" [multiple]="true" class="w-full border-t border-gray-200" value="0">
             @for (featureControl of classFeatureArray().controls; track featureControl; let i = $index) {
             <p-accordion-panel [formGroupName]="i" [value]="i">
 
@@ -18,37 +20,39 @@
                     {{ featureControl.get("name").value }}
                 </p-accordion-header>
 
-                <p-accordion-content class="flex flex-col gap-2">
-                    <div class="flex flex-row gap-2">
+                <p-accordion-content>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex flex-row gap-2">
 
-                        <div class="flex flex-col gap-1">
-                            <label for="name">Name:</label>
-                            <input type="text" pInputText
-                                   class="w-full" id="name"
-                                   formControlName="name"
-                                   required />
+                            <div class="flex flex-col gap-1 w-full">
+                                <label for="name">Name:</label>
+                                <input type="text" pInputText
+                                       styleClass="w-full" id="name"
+                                       formControlName="name"
+                                       required />
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <label for="level">Level:</label>
+                                <p-inputnumber [showButtons]="true"
+                                               inputStyleClass="w-16"
+                                               id="level" [min]="1" [max]="20"
+                                               formControlName="level"
+                                               required>
+                                </p-inputnumber>
+                            </div>
                         </div>
 
-                        <div class="flex flex-col gap-1">
-                            <label for="level">Level:</label>
-                            <p-inputnumber [showButtons]="true"
-                                           inputStyleClass="w-16"
-                                           id="level" [min]="1" [max]="20"
-                                           formControlName="level"
-                                           required>
-                            </p-inputnumber>
+                        <div class="flex flex-col gap-1 w-full">
+                            <label for="description">Description:</label>
+                            <textarea rows="8" cols="30" pTextarea formControlName="description"></textarea>
                         </div>
-                    </div>
-
-                    <div class="flex flex-col gap-1 w-full">
-                        <label for="description">Description:</label>
-                        <textarea rows="8" cols="30" pTextarea formControlName="description"></textarea>
                     </div>
                 </p-accordion-content>
             </p-accordion-panel>
             }
         </p-accordion>
-        <div class="flex flex-row gap-2">
+        <div class="flex flex-row gap-2 px-4">
 
             <button pButton pSize="small" type="submit" class="w-fit">Save</button>
             <button pButton pSize="small" type="button" class="w-fit" (click)="cancel()">Cancel</button>
@@ -57,7 +61,7 @@
 
     }
     @else{
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 p-4 pt-0">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 p-4 pt-0 overflow-y-auto">
 
         <div class="flex flex-col gap-1 w-full">
             <label for="class_row_id">Class:</label>
@@ -76,8 +80,9 @@
         <div class="flex flex-col gap-1 w-full">
             <label for="description">Description:</label>
             <textarea rows="8" cols="30" pTextarea formControlName="description"></textarea>
+            <p class="text-red-300">{{ msg() }}</p>
         </div>
-        <p class="text-red-300">{{ msg() }}</p>
+
         <div class="flex flex-row gap-2">
 
             <button pButton pSize="small" type="submit" class="w-fit">Save</button>

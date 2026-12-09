@@ -5,6 +5,8 @@ import { Router, ActivatedRoute, RouterOutlet, NavigationEnd } from '@angular/ro
 import { TableModule } from 'primeng/table';
 import { DrawerModule } from 'primeng/drawer';
 import { ButtonModule } from 'primeng/button';
+
+import { PaginatorModule } from 'primeng/paginator';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -14,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     DrawerModule,
     ButtonModule,
     RouterOutlet,
+    PaginatorModule
   ],
   selector: 'app-homebrew-subclass-listing.component',
   styleUrl: './homebrew-subclass-listing.component.css',
@@ -60,7 +63,8 @@ export class HomebrewSubclassListingComponent {
     this.toggleDrawer();
   }
 
-  deleteRow(row_id: number) {
+  deleteRow(event: Event, row_id: number) {
+    event.stopPropagation();
     this.dataService.deleteHBSublcass(row_id).subscribe(() => { this.refreshData(); });    
   }
 

@@ -8,28 +8,46 @@
     </ng-template>
 </p-drawer>
 
-<div class="flex flex-col gap-4 p-4">
-    <div class="flex flex-row gap-2">
+<div class="flex flex-col gap-2">
+    <div class="flex flex-row gap-2 justify-between items-center">
+        <p class="text-2xl leading-none align-middle">Subclasses</p>
         <button type="button" pButton (click)="addRow()">Add</button>
     </div>
-    <p-table [value]="subclasses()" [tableStyle]="{ 'min-width': '50rem' }">
+    <p-table [value]="subclasses()"
+             class="border border-purple-600 rounded-md!"
+             size="small"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+             [paginator]="true"
+             [showCurrentPageReport]="true"
+             [rows]="5"
+             [showFirstLastIcon]="false"
+             [rowsPerPageOptions]="[5, 10, 20]"
+             [pt]="{ pcPaginator: { current: { class: 'mr-auto' } } }">
+
         <ng-template #header>
             <tr>
-                <th>Class</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th></th>
+                <th class="bg-purple-50! rounded-tl-md" pSortableColumn="class_name">
+                    <span class="flex flex-row gap-2">Class<p-sort-icon field="class_name" /></span>
+                </th>
+                <th class="bg-purple-50!" pSortableColumn="name">
+                    <span class="flex flex-row gap-2">Name<p-sort-icon field="name" /></span>
+                </th>
+                <th class="bg-purple-50! hidden sm:table-cell" pSortableColumn="description">
+                    <span class="flex flex-row gap-2">Description<p-sort-icon field="description" /></span>
+                </th>
+                <th class="bg-purple-50! rounded-tr-md w-2"></th>
             </tr>
         </ng-template>
         <ng-template #body let-element>
-            <tr>
+            <tr (click)="editRow(element.row_id)">
                 <td>{{ element.class_name }}</td>
                 <td>{{ element.name }}</td>
-                <td>{{ element.description }}</td>
+                <td class=" hidden sm:table-cell">{{ element.description }}</td>
                 <td>
                     <div class="flex flex-row gap-2">
-                        <button type="button" pButton (click)="editRow(element.row_id)">Edit</button>
-                        <button type="button" pButton (click)="deleteRow(element.row_id)">Delete</button>
+                        <button type="button" pButton iconOnly rounded severity="primary" size="small" variant="text" (click)="deleteRow($event, element.row_id)">
+                            <i class="pi pi-trash"></i>
+                        </button>
                     </div>
                 </td>
             </tr>
