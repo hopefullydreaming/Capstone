@@ -11,7 +11,7 @@
 <div class="flex flex-col gap-2">
     <div class="flex flex-row gap-2 justify-between items-center">
         <p class="text-2xl leading-none align-middle">Subclasses</p>
-        <button type="button" pButton (click)="addRow()">Add</button>
+        <button type="button" pButton (click)="addRow()" id="submitAddSubclass">Add</button>
     </div>
     <p-table [value]="subclasses()"
              class="border border-purple-600 rounded-md!"
@@ -45,7 +45,7 @@
                 <td class=" hidden sm:table-cell">{{ element.description }}</td>
                 <td>
                     <div class="flex flex-row gap-2">
-                        <button type="button" pButton iconOnly rounded severity="primary" size="small" variant="text" (click)="deleteRow($event, element.row_id)">
+                        <button type="button" pButton iconOnly rounded severity="primary" size="small" variant="text" (click)="deleteRow($event, element.row_id)" id="deleteSubclass">
                             <i class="pi pi-trash"></i>
                         </button>
                     </div>

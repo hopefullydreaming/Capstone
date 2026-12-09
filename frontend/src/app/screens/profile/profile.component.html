@@ -1,12 +1,12 @@
 <div class="p-4 flex flex-col gap-3">
     <p class="text-xl">Hello {{auth.userName()}}, Welcome to your profile.</p>
-    <p (click)="toCharacters()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">View Characters</p>
+    <p (click)="toCharacters()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800" id="viewCharsLink">View Characters</p>
 
     @if(auth.isHomebrewer()){
-    <p (click)="homebrewNav()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">View Homebrew</p>
+    <p (click)="homebrewNav()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800" id="viewHBLink">View Homebrew</p>
     }
     @else{
-    <p (click)="homebrewApply()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Apply to make homebrew</p>
+    <p (click)="homebrewApply()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800" id="ApplyHBLink">Apply to make homebrew</p>
     }
-    <p (click)="changePassword()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800">Change Password</p>
+    <p (click)="changePassword()" class="cursor-pointer text-purple-600 underline w-fit hover:text-purple-800" id="ChangePassLink">Change Password</p>
 </div>

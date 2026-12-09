@@ -3,7 +3,7 @@
     <div class="p-4 pb-0 flex flex-row gap-2 justify-between items-center">
         <p class="text-2xl leading-none align-middle">Edit Subclass</p>
         @if(classFeatureArray()){
-        <button type="button" size="small" pButton (click)="toggleShowFeatures()">Features</button>
+        <button type="button" size="small" pButton (click)="toggleShowFeatures()" id="toggleShowFeatures">Features</button>
         }
     </div>
 
@@ -54,8 +54,8 @@
         </p-accordion>
         <div class="flex flex-row gap-2 px-4">
 
-            <button pButton pSize="small" type="submit" class="w-fit">Save</button>
-            <button pButton pSize="small" type="button" class="w-fit" (click)="cancel()">Cancel</button>
+            <button pButton pSize="small" type="submit" class="w-fit" id="saveSubclassFeatures">Save</button>
+            <button pButton pSize="small" type="button" class="w-fit" (click)="cancel()" id="cancelSubclassFeatures">Cancel</button>
         </div>
     </form>
 
@@ -85,8 +85,8 @@
 
         <div class="flex flex-row gap-2">
 
-            <button pButton pSize="small" type="submit" class="w-fit">Save</button>
-            <button pButton pSize="small" type="button" class="w-fit" (click)="cancel()">Cancel</button>
+            <button pButton pSize="small" type="submit" class="w-fit" id="saveSubclass">Save</button>
+            <button pButton pSize="small" type="button" class="w-fit" (click)="cancel()" id="cancelSubclass">Cancel</button>
         </div>
     </form>
     }
