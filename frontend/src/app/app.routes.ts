@@ -71,43 +71,22 @@ export const routes: Routes = [
 
 
   {
-    path: "homebrew",
-    loadComponent: () => import('./screens/homebrew-dashboard/homebrew-dashboard.component').then((m) => m.HomebrewDashboardComponent),
+    path: "homebrew/subclasses",
+    loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/homebrew-subclass-listing.component').then((m) => m.HomebrewSubclassListingComponent),
     canActivate: [HomebrewGuard],
     children: [
       {
-        path: "classes",
-        loadComponent: () => import('./screens/homebrew/homebrew-class-listing/homebrew-class-listing.component').then((m) => m.HomebrewClassListingComponent),
+        path: "add",
+        loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
         canActivate: [HomebrewGuard]
       },
       {
-        path: "subclasses",
-        loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/homebrew-subclass-listing.component').then((m) => m.HomebrewSubclassListingComponent),
-        canActivate: [HomebrewGuard],
-        children: [
-          {
-            path: "add",
-            loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
-            canActivate: [HomebrewGuard]
-          },
-          {
-            path: ":row_id",
-            loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
-            canActivate: [HomebrewGuard]
-          }
-        ]
-      },
-      {
-        path: "species",
-        loadComponent: () => import('./screens/homebrew/homebrew-species-listing/homebrew-species-listing.component').then((m) => m.HomebrewSpeciesListingComponent),
+        path: ":row_id",
+        loadComponent: () => import('./screens/homebrew/homebrew-subclass-listing/subclass-edit/subclass-edit.component').then((m) => m.SubclassEditComponent),
         canActivate: [HomebrewGuard]
-      },
-      {
-        path: "subspecies",
-        loadComponent: () => import('./screens/homebrew/homebrew-subspecies-listing/homebrew-subspecies-listing.component').then((m) => m.HomebrewSubspeciesListingComponent),
-        canActivate: [HomebrewGuard]
-      },
+      }
     ]
+
   },
 
 

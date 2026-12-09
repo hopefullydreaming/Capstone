@@ -27,7 +27,7 @@ export class ProfileComponent {
   }
 
   homebrewNav() {
-    this.router.navigate(['/homebrew'])
+    this.router.navigate(['/homebrew/subclasses'])
   }
 
 }

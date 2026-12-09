@@ -8,9 +8,9 @@
     </ng-template>
 </p-drawer>
 
-<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-2 p-4">
     <div class="flex flex-row gap-2 justify-between items-center">
-        <p class="text-2xl leading-none align-middle">Subclasses</p>
+        <p class="text-2xl leading-none align-middle">{{auth.userName()}}'s Homebrew Subclasses</p>
         <button type="button" pButton (click)="addRow()" id="submitAddSubclass">Add</button>
     </div>
     <p-table [value]="subclasses()"

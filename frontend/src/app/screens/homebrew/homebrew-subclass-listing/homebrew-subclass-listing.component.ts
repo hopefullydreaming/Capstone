@@ -5,7 +5,7 @@ import { Router, ActivatedRoute, RouterOutlet, NavigationEnd } from '@angular/ro
 import { TableModule } from 'primeng/table';
 import { DrawerModule } from 'primeng/drawer';
 import { ButtonModule } from 'primeng/button';
-
+import { AuthService } from '../../../services/auth.service';
 import { PaginatorModule } from 'primeng/paginator';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,6 +24,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class HomebrewSubclassListingComponent {
 
+  auth = inject(AuthService);
   dataService = inject(DataService);
   router = inject(Router);
   route = inject(ActivatedRoute);
