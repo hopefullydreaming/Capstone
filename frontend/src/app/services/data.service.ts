@@ -89,13 +89,6 @@ export class DataService {
 
   // #region homebrewer api methods
 
-  getHBClasses(): Observable<Class[]> {
-    return this.http.get<Class[]>(`${this.apiUrlHomebrew}/class`);
-  }
-
-
-
-
 
   getHBSubclasses(): Observable<Subclass[]> {
     return this.http.get<Subclass[]>(`${this.apiUrlHomebrew}/subclass`);
@@ -119,8 +112,6 @@ export class DataService {
 
 
 
-
-
   getHBClassFeatures(class_row_id: number, subclass_row_id: number): Observable<ClassFeature[]> {
     return this.http.get<ClassFeature[]>(`${this.apiUrlHomebrew}/class_features/${class_row_id}/${subclass_row_id}`);
   }
@@ -128,17 +119,6 @@ export class DataService {
   putHBClassFeature(data: any, row_id: number) {
     return this.http.put<any>(`${this.apiUrlHomebrew}/class_feature/${row_id}`, data);
   }
-
-
-
-  getHBSpecies(): Observable<Species[]> {
-    return this.http.get<Species[]>(`${this.apiUrlHomebrew}/species`);
-  }
-
-  getHBSubspecies(): Observable<Subspecies[]> {
-    return this.http.get<Subspecies[]>(`${this.apiUrlHomebrew}/subspecies`);
-  }
-
 
 
 

@@ -75,7 +75,6 @@ describe('DataService', () => {
   });
 
   it('should call homebrew API endpoints with expected methods', () => {
-    service.getHBClasses().subscribe();
     service.getHBSubclasses().subscribe();
     service.getOneHBSubclasses(5).subscribe();
     service.postHBSubclass({ name: 'HB Sub' }).subscribe();
@@ -83,11 +82,8 @@ describe('DataService', () => {
     service.deleteHBSublcass(5).subscribe();
     service.getHBClassFeatures(1, 5).subscribe();
     service.putHBClassFeature({ name: 'Feat' }, 3).subscribe();
-    service.getHBSpecies().subscribe();
-    service.getHBSubspecies().subscribe();
 
     const cases = [
-      ['GET', `${apiUrlHomebrew}/class`],
       ['GET', `${apiUrlHomebrew}/subclass`],
       ['GET', `${apiUrlHomebrew}/subclass/5`],
       ['POST', `${apiUrlHomebrew}/subclass`],
@@ -95,8 +91,6 @@ describe('DataService', () => {
       ['DELETE', `${apiUrlHomebrew}/subclass/5`],
       ['GET', `${apiUrlHomebrew}/class_features/1/5`],
       ['PUT', `${apiUrlHomebrew}/class_feature/3`],
-      ['GET', `${apiUrlHomebrew}/species`],
-      ['GET', `${apiUrlHomebrew}/subspecies`]
     ];
 
     cases.forEach(([method, url]) => {
@@ -151,7 +145,6 @@ describe('DataService', () => {
   });
 
   it('should call homebrew API endpoints with alternate inputs', () => {
-    service.getHBClasses().subscribe();
     service.getHBSubclasses().subscribe();
     service.getOneHBSubclasses(9).subscribe();
     service.postHBSubclass({ name: 'HB Sub Alt' }).subscribe();
@@ -159,11 +152,8 @@ describe('DataService', () => {
     service.deleteHBSublcass(9).subscribe();
     service.getHBClassFeatures(3, 9).subscribe();
     service.putHBClassFeature({ name: 'Feat Alt' }, 4).subscribe();
-    service.getHBSpecies().subscribe();
-    service.getHBSubspecies().subscribe();
 
     const cases = [
-      ['GET', `${apiUrlHomebrew}/class`],
       ['GET', `${apiUrlHomebrew}/subclass`],
       ['GET', `${apiUrlHomebrew}/subclass/9`],
       ['POST', `${apiUrlHomebrew}/subclass`],
@@ -171,8 +161,6 @@ describe('DataService', () => {
       ['DELETE', `${apiUrlHomebrew}/subclass/9`],
       ['GET', `${apiUrlHomebrew}/class_features/3/9`],
       ['PUT', `${apiUrlHomebrew}/class_feature/4`],
-      ['GET', `${apiUrlHomebrew}/species`],
-      ['GET', `${apiUrlHomebrew}/subspecies`]
     ];
 
     cases.forEach(([method, url]) => {

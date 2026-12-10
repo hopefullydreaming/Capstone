@@ -472,3 +472,26 @@ export class CharacterLevelComponent {
 
 
 }
+
+/*
+ payload = {
+   row_id: this.row_id(),
+   stats: stats,
+   level: this.targetLevel,
+   data: JSON.stringify({
+     ...features,
+     speed: this.data.speed,
+     saves: this.data.saves,
+     tools: tools,
+     armor: this.data.armor,
+     weapons: this.data.weapons,
+     skills: skills,
+     choices: choices,
+     class_opts: class_opts,
+     max_hp: maxHp,
+     hit_dice: this.data.hit_dice,
+     resources: [...this.data.resources, ...resources],
+     senses: [...this.data.senses, ...senses],
+   })
+ }
+*/
