@@ -2,12 +2,19 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 items-center mt-6">
         <div class="flex flex-col gap-1">
-            <label for="email">Email:</label>
-            <input pInputText pSize="small"
+            <label for="email">Email:wheee</label>
+            <input pInputText pSize="small" type="email"
                    class="w-full sm:w-96" id="email"
                    placeholder="Enter your email"
                    formControlName="email"
                    required />
+
+            @if(form.get('email').hasError('required') && form.get('email').dirty){
+            <small class="text-red-400">Email is required</small>
+            }
+            @else if(form.get('email').hasError('email') && form.get('email').dirty){
+            <small class="text-red-400">Must be vaild email</small>
+            }
         </div>
         <div class="flex flex-col gap-1">
             <label for="username">Username:</label>
@@ -16,6 +23,9 @@
                    placeholder="Enter a username"
                    formControlName="username"
                    required />
+            @if(form.get('username').hasError('required') && form.get('username').dirty){
+            <small class="text-red-400">Username is required</small>
+            }
         </div>
         <div class="flex flex-col gap-1">
             <label for="password">Password:</label>
@@ -24,6 +34,9 @@
                    placeholder="Enter a password"
                    formControlName="password"
                    required />
+            @if(form.get('password').hasError('required') && form.get('password').dirty){
+            <small class="text-red-400">Password is required</small>
+            }
         </div>
         <div class="text-red-400">{{ errorMsg() }}</div>
         <button pButton pSize="small" type="submit" class=" w-fit" id="submitSignup">Sign Up</button>

@@ -23,7 +23,7 @@ export class SignUpComponent {
 
   form: FormGroup = this.fb.group({
     username: ["", Validators.required],
-    email: ["", Validators.required],
+    email: ["", [Validators.required, Validators.email]],
     password: ["", Validators.required]
   });
 
@@ -34,6 +34,10 @@ export class SignUpComponent {
   }
 
   submit() {
+    if (this.form.invalid) {
+      return; 
+    }
+
     const values = this.form.getRawValue();
     const body = {
       username: values.username,
