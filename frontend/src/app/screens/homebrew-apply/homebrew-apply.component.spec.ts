@@ -43,4 +43,12 @@ describe('HomebrewApplyComponent', () => {
     expect(component.msg()).toBe('Applied');
     expect(component.showForm()).toBe(false);
   });
+
+  it('should submit different application text', () => {
+    component.form.patchValue({ arguments: 'Second request.' });
+
+    component.submit();
+
+    expect(authServiceMock.homebrewApply).toHaveBeenCalledWith({ arguments: 'Second request.' });
+  });
 });

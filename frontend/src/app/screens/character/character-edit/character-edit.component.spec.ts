@@ -148,6 +148,6 @@ describe('CharacterEditComponent', () => {
     component.submit();
 
     expect(component.error()).toBe('Cannot leave name blank');
-    expect(dataServiceMock.putCharacterName).not.toHaveBeenCalled();
+    expect(dataServiceMock['putCharacterName']).not.toHaveBeenCalled();
   });
 });

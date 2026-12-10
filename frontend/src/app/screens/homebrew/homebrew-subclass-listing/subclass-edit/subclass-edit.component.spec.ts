@@ -55,6 +55,12 @@ describe('SubclassEditComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should load classes on init', () => {
+    component.ngOnInit();
+
+    expect(dataServiceMock['getClasses']).toHaveBeenCalled();
+  });
+
   it('should create feature group with disabled level control', () => {
     const group = component.createFeatureGroup({ level: 2, name: 'F1', description: 'Desc' } as any);
 
@@ -63,11 +69,25 @@ describe('SubclassEditComponent', () => {
     expect(group.get('name')?.value).toBe('F1');
   });
 
+  it('should create feature group with default fallback values', () => {
+    const group = component.createFeatureGroup({} as any);
+
+    expect(group.get('row_id')?.value).toBe(1);
+    expect(group.get('name')?.value).toBe('');
+  });
+
   it('should toggle feature panel visibility', () => {
     expect(component.showFeatures()).toBe(false);
 
     component.toggleShowFeatures();
     expect(component.showFeatures()).toBe(true);
+  });
+
+  it('should toggle feature panel visibility back to false', () => {
+    component.toggleShowFeatures();
+    component.toggleShowFeatures();
+
+    expect(component.showFeatures()).toBe(false);
   });
 
   it('should set error message for invalid submit form', () => {
@@ -84,7 +104,7 @@ describe('SubclassEditComponent', () => {
 
     component.submit();
 
-    expect(dataServiceMock.postHBSubclass).toHaveBeenCalledWith({
+    expect(dataServiceMock['postHBSubclass']).toHaveBeenCalledWith({
       class_row_id: 1,
       name: 'Arcane Archer',
       description: 'Subclass desc'
@@ -98,7 +118,7 @@ describe('SubclassEditComponent', () => {
 
     component.submit();
 
-    expect(dataServiceMock.putHBSubclass).toHaveBeenCalledWith({
+    expect(dataServiceMock['putHBSubclass']).toHaveBeenCalledWith({
       row_id: 9,
       name: 'Updated Name',
       description: 'Updated desc'
@@ -126,7 +146,7 @@ describe('SubclassEditComponent', () => {
 
     component.submitFeatures();
 
-    expect(dataServiceMock.putHBClassFeature).toHaveBeenCalledWith({
+    expect(dataServiceMock['putHBClassFeature']).toHaveBeenCalledWith({
       row_id: 3,
       name: 'Feat',
       description: 'New'
@@ -138,5 +158,12 @@ describe('SubclassEditComponent', () => {
     component.cancel();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['..'], { relativeTo: routeMock });
+  });
+
+  it('should navigate up on cancel when called multiple times', () => {
+    component.cancel();
+    component.cancel();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
   });
 });

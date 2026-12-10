@@ -50,7 +50,16 @@ describe('HomebrewSubclassListingComponent', () => {
   it('should refresh data on init', () => {
     component.ngOnInit();
 
-    expect(dataServiceMock.getHBSubclasses).toHaveBeenCalled();
+    expect(dataServiceMock['getHBSubclasses']).toHaveBeenCalled();
+  });
+
+  it('should set subclasses when refreshData succeeds', () => {
+    const subclasses = [{ row_id: 1, name: 'HB' }] as any;
+    dataServiceMock['getHBSubclasses'].mockReturnValueOnce(of(subclasses));
+
+    component.refreshData();
+
+    expect(component.subclasses()).toEqual(subclasses);
   });
 
   it('should navigate and toggle drawer when editing row', () => {
@@ -62,6 +71,15 @@ describe('HomebrewSubclassListingComponent', () => {
     expect(component.visible()).toBe(!wasVisible);
   });
 
+  it('should navigate and toggle drawer when editing another row', () => {
+    component.visible.set(true);
+
+    component.editRow(12);
+
+    expect(routerMock.navigate).toHaveBeenCalledWith([12], { relativeTo: routeMock });
+    expect(component.visible()).toBe(false);
+  });
+
   it('should navigate and toggle drawer when adding row', () => {
     const wasVisible = component.visible();
 
@@ -71,16 +89,45 @@ describe('HomebrewSubclassListingComponent', () => {
     expect(component.visible()).toBe(!wasVisible);
   });
 
+  it('should toggle drawer directly', () => {
+    const before = component.visible();
+
+    component.toggleDrawer();
+
+    expect(component.visible()).toBe(!before);
+  });
+
   it('should delete row and refresh data', () => {
     const refreshSpy = vi.spyOn(component, 'refreshData');
+    const stopPropagation = vi.fn();
+    const mockEvent = { stopPropagation } as unknown as Event;
 
-    component.deleteRow(7);
+    component.deleteRow(mockEvent, 7);
 
-    expect(dataServiceMock.deleteHBSublcass).toHaveBeenCalledWith(7);
+    expect(stopPropagation).toHaveBeenCalled();
+    expect(dataServiceMock['deleteHBSublcass']).toHaveBeenCalledWith(7);
     expect(refreshSpy).toHaveBeenCalled();
   });
 
+  it('should delete another row and stop event propagation', () => {
+    const stopPropagation = vi.fn();
+    const mockEvent = { stopPropagation } as unknown as Event;
+
+    component.deleteRow(mockEvent, 3);
+
+    expect(stopPropagation).toHaveBeenCalled();
+    expect(dataServiceMock['deleteHBSublcass']).toHaveBeenCalledWith(3);
+  });
+
   it('should close drawer by navigating to current route', () => {
+    component.handleDrawerClose();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['./'], { relativeTo: routeMock });
+  });
+
+  it('should close drawer when visible is true', () => {
+    component.visible.set(true);
+
     component.handleDrawerClose();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['./'], { relativeTo: routeMock });
@@ -93,5 +140,14 @@ describe('HomebrewSubclassListingComponent', () => {
     routerEvents$.next(new NavigationEnd(1, '/homebrew/subclasses/1', '/homebrew/subclasses/1'));
 
     expect(component.visible()).toBe(false);
+  });
+
+  it('should keep drawer open when child route exists', () => {
+    component.visible.set(false);
+    routeMock.firstChild = {};
+
+    routerEvents$.next(new NavigationEnd(2, '/homebrew/subclasses/add', '/homebrew/subclasses/add'));
+
+    expect(component.visible()).toBe(true);
   });
 });

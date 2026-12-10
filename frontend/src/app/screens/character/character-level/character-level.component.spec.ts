@@ -70,12 +70,35 @@ describe('CharacterLevelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call loadData on init', () => {
+    const loadSpy = vi.spyOn(component, 'loadData').mockImplementation(() => {});
+
+    component.ngOnInit();
+
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
+  it('should load character record data', () => {
+    component.loadData();
+
+    expect(dataServiceMock['getCharacterRecord']).toHaveBeenCalledWith(1);
+    expect(dataServiceMock['getClassData']).toHaveBeenCalled();
+  });
+
   it('should apply ASI to the selected ability', () => {
     const stats = { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 };
 
     component.handleASI('con', stats, 2);
 
     expect(stats.constitution).toBe(12);
+  });
+
+  it('should apply ASI to a different selected ability', () => {
+    const stats = { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 };
+
+    component.handleASI('cha', stats, 1);
+
+    expect(stats.charisma).toBe(11);
   });
 
   it('should add choice controls for option-based choices', () => {
@@ -105,11 +128,109 @@ describe('CharacterLevelComponent', () => {
     expect(component.toolLabel()).toBe('Tool choice');
   });
 
+  it('should add class option controls from choice object', () => {
+    component.level = 2;
+    component.data = { class_opts: { fightingStyle: ['Archery'] } };
+    dataServiceMock['getClassOptions'].mockReturnValueOnce(of([
+      { name: 'Archery', description: 'Old' },
+      { name: 'Defense', description: 'New' }
+    ]));
+
+    component.addChoice({
+      class_option: 'fightingStyle',
+      number: 1,
+      label: 'Style',
+      placeholder: 'Choose style'
+    });
+
+    expect(dataServiceMock['getClassOptions']).toHaveBeenCalledWith('fightingStyle', 2);
+    expect(component.classOptArray()?.length).toBe(1);
+    expect(component.classOptChoices().map(c => c.name)).toEqual(['Defense']);
+  });
+
+  it('should persist feature payload and navigate to character page when leveling completes', () => {
+    component.row_id.set(1);
+    component.level = 2;
+    component.targetLevel = 2;
+    component.char = {
+      strength: 10,
+      dexterity: 10,
+      constitution: 10,
+      intelligence: 10,
+      wisdom: 10,
+      charisma: 10
+    } as any;
+    component.data = {
+      speed: { walking: 30 },
+      saves: {},
+      tools: {},
+      armor: [],
+      weapons: [],
+      skills: {},
+      choices: {},
+      class_opts: {},
+      max_hp: 10,
+      hit_dice: 10,
+      resources: [],
+      senses: []
+    };
+    component.classFeatures.set([]);
+
+    component.getFeatures();
+
+    expect(dataServiceMock['putCharacterData']).toHaveBeenCalled();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/character', 1], { replaceUrl: true });
+  });
+
+  it('should navigate to next level and reload when target level is higher', () => {
+    const loadSpy = vi.spyOn(component, 'loadData').mockImplementation(() => {});
+    component.row_id.set(1);
+    component.level = 2;
+    component.targetLevel = 3;
+    component.char = {
+      strength: 10,
+      dexterity: 10,
+      constitution: 10,
+      intelligence: 10,
+      wisdom: 10,
+      charisma: 10
+    } as any;
+    component.data = {
+      speed: { walking: 30 },
+      saves: {},
+      tools: {},
+      armor: [],
+      weapons: [],
+      skills: {},
+      choices: {},
+      class_opts: {},
+      max_hp: 10,
+      hit_dice: 10,
+      resources: [],
+      senses: []
+    };
+    component.classFeatures.set([]);
+
+    component.getFeatures();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/character', 1, 'level', 3], { replaceUrl: true, state: { level: 3 } });
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
   it('should call getFeatures on submit', () => {
     const getFeaturesSpy = vi.spyOn(component, 'getFeatures').mockImplementation(() => {});
 
     component.submit();
 
     expect(getFeaturesSpy).toHaveBeenCalled();
+  });
+
+  it('should call getFeatures on repeated submit', () => {
+    const getFeaturesSpy = vi.spyOn(component, 'getFeatures').mockImplementation(() => {});
+
+    component.submit();
+    component.submit();
+
+    expect(getFeaturesSpy).toHaveBeenCalledTimes(2);
   });
 });

@@ -41,4 +41,12 @@ describe('ForgotPasswordComponent', () => {
     expect(authServiceMock.forgotPassword).toHaveBeenCalledWith('mail@test.com');
     expect(component.showForm()).toBe(false);
   });
+
+  it('should submit again with a different email', () => {
+    component.form.patchValue({ email: 'another@test.com' });
+
+    component.submit();
+
+    expect(authServiceMock.forgotPassword).toHaveBeenCalledWith('another@test.com');
+  });
 });

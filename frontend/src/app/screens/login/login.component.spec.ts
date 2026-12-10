@@ -49,16 +49,38 @@ describe('LoginComponent', () => {
     expect(component.hintMsg()).toBe('Use your account');
   });
 
+  it('should clear hint when navigation state has no hint', () => {
+    history.replaceState({}, '');
+
+    component.ngOnInit();
+
+    expect(component.hintMsg()).toBe(undefined);
+  });
+
   it('should navigate to sign up screen', () => {
     component.goToSignUp();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['/signup']);
   });
 
+  it('should navigate to sign up screen repeatedly', () => {
+    component.goToSignUp();
+    component.goToSignUp();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
+  });
+
   it('should navigate to forgot password screen', () => {
     component.forgotPassword();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['/forgot-password']);
+  });
+
+  it('should navigate to forgot password screen repeatedly', () => {
+    component.forgotPassword();
+    component.forgotPassword();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
   });
 
   it('should submit login and navigate to dashboard when authenticated', () => {

@@ -47,6 +47,13 @@ describe('SignUpComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/login']);
   });
 
+  it('should navigate to login screen repeatedly', () => {
+    component.goToLogin();
+    component.goToLogin();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
+  });
+
   it('should submit signup and navigate to dashboard when authenticated', () => {
     component.form.patchValue({ username: 'user', email: 'mail@test.com', password: 'pass' });
 

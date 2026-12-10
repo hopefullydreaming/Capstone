@@ -47,7 +47,22 @@ describe('ProfileComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/characters']);
   });
 
+  it('should navigate to characters repeatedly', () => {
+    component.toCharacters();
+    component.toCharacters();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
+  });
+
   it('should navigate to reset password', () => {
+    component.changePassword();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/reset-password']);
+  });
+
+  it('should navigate to reset password from profile again', () => {
+    component.changePassword();
+    component.toCharacters();
     component.changePassword();
 
     expect(routerMock.navigate).toHaveBeenCalledWith(['/reset-password']);
@@ -59,9 +74,23 @@ describe('ProfileComponent', () => {
     expect(routerMock.navigate).toHaveBeenCalledWith(['/homebrew-apply']);
   });
 
+  it('should navigate to homebrew apply repeatedly', () => {
+    component.homebrewApply();
+    component.homebrewApply();
+
+    expect(routerMock.navigate).toHaveBeenCalledTimes(2);
+  });
+
   it('should navigate to homebrew dashboard', () => {
     component.homebrewNav();
 
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/homebrew']);
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/homebrew/subclasses']);
+  });
+
+  it('should navigate to homebrew dashboard after apply action', () => {
+    component.homebrewApply();
+    component.homebrewNav();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/homebrew/subclasses']);
   });
 });
