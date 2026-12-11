@@ -1,10 +1,10 @@
 <div class="bg-white h-full overflow-hidden flex flex-col">
     <div class="flex flex-row flex-wrap justify-between gap-2 p-3 bg-purple-200 items-center">
-        <div class="flex flex-row gap-2 items-center cursor-pointer" (click)="toDashboard()" id="dashboardButton">
-            <img src="favicon.png" class="size-10" />
-            <p class="w-fit mb-0 text-2xl">DND Character Builder</p>
-        </div>
-        <div class="flex flex-row gap-3 items-center">
+        <header class="flex flex-row gap-2 items-center cursor-pointer" (click)="toDashboard()" id="dashboardButton">
+            <img src="favicon.png" class="size-10" alt="purple logo displaying three dice and a sheet of paper" />
+            <h1 class="w-fit mb-0 text-2xl">DND Character Builder</h1>
+        </header>
+        <nav class="flex flex-row gap-3 items-center">
             @if(auth.isLoggedIn()){
             <p class="w-fit mb-0 text-md cursor-pointer hover:text-purple-800 hover:underline" (click)="toProfile()" id="profileButton">Profile</p>
             <p class="w-fit mb-0 text-md cursor-pointer hover:text-purple-800 hover:underline" (click)="logout()" id="logoutButton">Logout</p>
@@ -13,7 +13,7 @@
             <p class="w-fit mb-0 text-md cursor-pointer hover:text-purple-800 hover:underline" (click)="signup()" id="signupButton">Sign Up</p>
             <p class="w-fit mb-0 text-md cursor-pointer hover:text-purple-800 hover:underline" (click)="login()" id="loginButton">Login</p>
             }
-        </div>
+        </nav>
     </div>
     <div class="bg-white overflow-y-auto flex-grow">
         <router-outlet></router-outlet>

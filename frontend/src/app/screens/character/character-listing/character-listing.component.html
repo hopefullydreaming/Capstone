@@ -10,17 +10,17 @@
 
         @for(char of characters(); track char.row_id; let i = $index){
         <div class="flex flex-col items-center p-5 pt-3 border border-purple-700">
-            <div class="text-purple-600 text-center underline cursor-pointer py-2 px-4 hover:text-purple-800" (click)="clickCharacter(char.row_id)" [id]="'character_' + i">{{char.name}}</div>
+            <a class="text-purple-600 text-center underline cursor-pointer py-2 px-4 hover:text-purple-800" (click)="clickCharacter(char.row_id)" [id]="'character_' + i">{{char.name}}</a>
             <div>Level {{char.level}} {{char.class_name}}</div>
             <div>{{ char.subspecies_name != null ? char.subspecies_name : char.species_name }}</div>
-            <div class="flex flex-row gap-10 text-purple-600 underline cursor-pointer">
+            <div class="flex flex-row gap-10 text-purple-600 cursor-pointer">
                 @if(char.level < 20){
-                <div class="hover:text-purple-800" (click)="levelUp(char.row_id, char)"  [id]="'character_levelup_' + i">Level Up</div>
+                <a class="hover:text-purple-800 underline" (click)="levelUp(char.row_id, char)"  [id]="'character_levelup_' + i">Level Up</a>
                 }
                 @else{
                 <div class="text-purple-400">Max Level</div>
                 }
-                <div class="hover:text-purple-800"  (click)="delete(char.row_id)"  [id]="'character_delete_' + i">Delete</div>
+                <a class="hover:text-purple-800 underline"  (click)="delete(char.row_id)"  [id]="'character_delete_' + i">Delete</a>
             </div>
         </div>
         }
